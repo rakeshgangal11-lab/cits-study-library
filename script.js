@@ -1,0 +1,394 @@
+/* CITS STUDY PORTAL - AUTOMATIC GOOGLE DRIVE PDF LISTING */
+
+// Public, read-only Apps Script Web App endpoint supplied by the site owner.
+const DRIVE_API_URL = "https://script.google.com/macros/s/AKfycbzB0AnIXnDBF0evCI5P8NkFu4My2pMU69Rmoj9N_QRpH3CrlsnAawdOHKCVYcBqoyc7/exec";
+
+// Subjects are discovered dynamically from the main Google Drive folder.
+const subjects = [];
+
+const homeView = document.getElementById("homeView");
+const subjectView = document.getElementById("subjectView");
+const searchView = document.getElementById("searchView");
+const emptyView = document.getElementById("emptyView");
+const pdfViewerView = document.getElementById("pdfViewerView");
+let previousView = homeView;
+const subjectGrid = document.getElementById("subjectGrid");
+const searchInput = document.getElementById("searchInput");
+let activeSubject = null;
+let driveLoadError = "";
+let driveLoading = true;
+let driveFolders = [];
+const BOOKMARK_STORAGE_KEY = "cits-study-bookmarks-v1";
+let bookmarks = loadBookmarks();
+function loadBookmarks() {
+  try { const saved = JSON.parse(localStorage.getItem(BOOKMARK_STORAGE_KEY) || "[]"); return Array.isArray(saved) ? saved : []; } catch (_) { return []; }
+}
+function saveBookmarks() { try { localStorage.setItem(BOOKMARK_STORAGE_KEY, JSON.stringify(bookmarks)); } catch (_) {} }
+function materialKey(material) { return material.url || `${material.subjectId || material.subjectName || ""}::${material.title}`; }
+function isBookmarked(material) { return bookmarks.some(item => item.key === materialKey(material)); }
+function toggleBookmark(material) {
+  const key = materialKey(material);
+  if (isBookmarked(material)) bookmarks = bookmarks.filter(item => item.key !== key);
+  else bookmarks.unshift({ key, material: { ...material } });
+  saveBookmarks(); renderBookmarks();
+  document.querySelectorAll(".bookmark-button").forEach(button => {
+    if (button.dataset.bookmarkKey !== key) return;
+    const active = isBookmarked(material); button.classList.toggle("is-saved", active); button.textContent = active ? "★" : "☆";
+    button.setAttribute("aria-label", active ? "Remove bookmark" : "Save bookmark");
+  });
+}
+function renderBookmarks() {
+  const list = bookmarks.map(item => item.material);
+  document.getElementById("bookmarkCount").textContent = String(list.length);
+  const target = document.getElementById("bookmarkMaterials");
+  if (!list.length) { target.innerHTML = '<div class="bookmark-empty">☆ <span>No bookmarks yet. Tap the star beside any PDF to save it here.</span></div>'; return; }
+  renderMaterials(list, target);
+}
+
+function allMaterials() {
+  return subjects.flatMap(subject =>
+    subject.materials.map(material => ({ ...material, subjectName: subject.name, subjectId: subject.id }))
+  );
+}
+
+function renderHomeSections() {
+  const files = allMaterials();
+  const recent = [...files].sort((a, b) => new Date(b.modifiedTime || 0) - new Date(a.modifiedTime || 0)).slice(0, 6);
+  renderMaterials(recent, document.getElementById("recentMaterials"));
+}
+
+function showOnly(view) {
+  [homeView, subjectView, searchView, emptyView, pdfViewerView].forEach(section => section.classList.add("hidden"));
+  view.classList.remove("hidden");
+}
+
+function renderSubjects() {
+  subjectGrid.innerHTML = "";
+  subjects.forEach(subject => {
+    const card = document.createElement("button");
+    card.className = "subject-card";
+    card.type = "button";
+    card.innerHTML = `
+      <span class="subject-icon" style="background:${subject.color}">${subject.icon}</span>
+      <h3>${escapeHTML(subject.name)}</h3>
+      <p>${escapeHTML(subject.description)}</p>
+      <span class="arrow" aria-hidden="true">↗</span>`;
+    card.addEventListener("click", () => {
+      const icon = card.querySelector(".subject-icon");
+      icon.classList.remove("icon-pop"); void icon.offsetWidth; icon.classList.add("icon-pop");
+      openSubject(subject.id);
+    });
+    subjectGrid.appendChild(card);
+  });
+  document.getElementById("subjectCount").textContent = `${subjects.length} subjects`;
+}
+
+function openSubject(subjectId) {
+  activeSubject = subjects.find(subject => subject.id === subjectId);
+  if (!activeSubject) return;
+  document.getElementById("detailIcon").textContent = activeSubject.icon;
+  document.getElementById("detailIcon").style.background = activeSubject.color;
+  document.getElementById("detailTitle").textContent = activeSubject.name;
+  document.getElementById("detailDescription").textContent = activeSubject.description;
+  const driveAction = document.getElementById("subjectDriveAction");
+  const driveLink = document.getElementById("subjectDriveLink");
+  if (activeSubject.driveFolderUrl) {
+    driveLink.href = activeSubject.driveFolderUrl;
+    driveAction.classList.remove("hidden");
+  } else {
+    driveAction.classList.add("hidden");
+  }
+  document.getElementById("typeFilter").value = "all";
+  renderSubjectTree(activeSubject, document.getElementById("materialList"));
+  showOnly(subjectView);
+  searchInput.value = "";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderMaterials(materials, target) {
+  target.innerHTML = "";
+  if (!materials.length) {
+    const message = driveLoading
+      ? "Connecting to Google Drive and loading PDFs..."
+      : (driveLoadError || "No PDF files were found in this subject folder yet.");
+    target.innerHTML = `<div class="empty-state"><div class="empty-icon">📂</div><h2>${driveLoading ? "Loading study materials" : "No files found"}</h2><p>${escapeHTML(message)}</p></div>`;
+    return;
+  }
+  materials.forEach(material => {
+    const hasLink = material.url && material.url.startsWith("https://");
+    const row = document.createElement("article");
+    row.className = "material-card";
+    row.innerHTML = `
+      <div class="file-icon">PDF</div>
+      <div class="material-info">
+        <h4>${escapeHTML(material.title)}</h4>
+        <div class="material-meta">
+          <span class="pill">${escapeHTML(material.type || "Other")}</span>
+          <span>${escapeHTML(material.chapter || material.folderPath || "General")}</span>
+          ${material.subjectName ? `<span>· ${escapeHTML(material.subjectName)}</span>` : ""}
+        </div>
+      </div>
+      <button class="bookmark-button ${isBookmarked(material) ? "is-saved" : ""}" type="button" data-bookmark-key="${escapeAttribute(materialKey(material))}" aria-label="${isBookmarked(material) ? "Remove bookmark" : "Save bookmark"}" title="${isBookmarked(material) ? "Remove bookmark" : "Save bookmark"}">${isBookmarked(material) ? "★" : "☆"}</button>
+      ${hasLink
+        ? `<button class="open-button preview-button" type="button">View PDF</button>`
+        : `<span class="open-button disabled" aria-label="Link not added">Coming soon</span>`}`;
+    row.querySelector(".bookmark-button").addEventListener("click", () => toggleBookmark(material));
+    if (hasLink) {
+      row.querySelector(".preview-button").addEventListener("click", () => openPdfViewer(material));
+    }
+    target.appendChild(row);
+  });
+}
+
+function folderIconFor(name) {
+  const value = String(name || "").toLowerCase();
+  if (/information|notes|theory/.test(value)) return "📘";
+  if (/job|practical|workshop/.test(value)) return "🛠️";
+  if (/operation|process|procedure/.test(value)) return "⚙️";
+  if (/chapter|unit|lesson/.test(value)) return "📚";
+  if (/soft|communication|skill/.test(value)) return "🤝";
+  return "📂";
+}
+
+function renderSubjectTree(subject, target) {
+  target.innerHTML = "";
+  const type = document.getElementById("typeFilter").value;
+  const materials = type === "all" ? subject.materials : subject.materials.filter(item => item.type === type);
+  const folders = driveFolders.filter(folder => folder.subjectId === subject.id);
+
+  if (!materials.length && !folders.length) {
+    renderMaterials([], target);
+    return;
+  }
+
+  // Build a nested folder tree from the paths returned by Apps Script.
+  const root = { name: subject.name, folders: new Map(), files: [] };
+  const ensurePath = (path) => {
+    const parts = String(path || "").split("/").map(part => part.trim()).filter(Boolean);
+    // The first path segment is the subject's Drive root folder.
+    const usefulParts = parts.length > 1 ? parts.slice(1) : [];
+    let node = root;
+    usefulParts.forEach(name => {
+      if (!node.folders.has(name)) node.folders.set(name, { name, folders: new Map(), files: [] });
+      node = node.folders.get(name);
+    });
+    return node;
+  };
+
+  folders.forEach(folder => ensurePath(folder.folderPath || folder.path || folder.name));
+  materials.forEach(material => ensurePath(material.folderPath).files.push(material));
+
+  const renderNode = (node, depth = 0) => {
+    const wrapper = document.createElement("section");
+    wrapper.className = "drive-folder-node";
+    wrapper.style.setProperty("--folder-depth", depth);
+    const heading = document.createElement("button");
+    heading.type = "button";
+    heading.className = "drive-folder-heading";
+    heading.setAttribute("aria-expanded", "true");
+    const count = countTreeFiles(node);
+    heading.innerHTML = `<span class="folder-leading">${folderIconFor(node.name)}</span><span class="folder-name">${escapeHTML(node.name)}</span><span class="folder-count">${count} PDF${count === 1 ? "" : "s"}</span><span class="folder-chevron">⌄</span>`;
+    const content = document.createElement("div");
+    content.className = "drive-folder-content";
+    heading.addEventListener("click", () => {
+      const folderIcon = heading.querySelector(".folder-leading");
+      folderIcon.classList.remove("icon-pop"); void folderIcon.offsetWidth; folderIcon.classList.add("icon-pop");
+      const isOpen = heading.getAttribute("aria-expanded") === "true";
+      heading.setAttribute("aria-expanded", String(!isOpen));
+      content.hidden = isOpen;
+      heading.querySelector(".folder-chevron").textContent = isOpen ? "›" : "⌄";
+    });
+    wrapper.append(heading, content);
+    node.folders.forEach(child => content.appendChild(renderNode(child, depth + 1)));
+    node.files.forEach(material => {
+      const fileHolder = document.createElement("div");
+      fileHolder.className = "drive-folder-file";
+      renderMaterials([material], fileHolder);
+      content.appendChild(fileHolder);
+    });
+    return wrapper;
+  };
+
+  // Show the subject's main Google Drive folder as the top-level folder.
+  target.appendChild(renderNode(root, 0));
+}
+
+function countTreeFiles(node) {
+  let total = node.files.length;
+  node.folders.forEach(child => { total += countTreeFiles(child); });
+  return total;
+}
+
+function openPdfViewer(material) {
+  const previewUrl = material.previewUrl || (material.url ? material.url.replace(/\/view(?:\?.*)?$/, "/preview") : "");
+  if (!previewUrl) return;
+
+  previousView = subjectView.classList.contains("hidden") ? searchView : subjectView;
+  document.getElementById("pdfViewerTitle").textContent = material.title || "Study material PDF";
+  document.getElementById("openPdfInDrive").href = material.url || previewUrl;
+  document.getElementById("pdfFrame").src = previewUrl;
+  showOnly(pdfViewerView);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function closePdfViewer() {
+  document.getElementById("pdfFrame").src = "about:blank";
+  showOnly(previousView || homeView);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function loadDriveMaterials() {
+  driveLoading = true;
+  const callbackName = "citsDriveCallback";
+  const script = document.createElement("script");
+  const timeout = window.setTimeout(() => {
+    cleanup();
+    finishDriveLoad("Could not connect to Google Drive. Check your Apps Script deployment and try refreshing.");
+  }, 20000);
+
+  function cleanup() {
+    window.clearTimeout(timeout);
+    script.remove();
+    try { delete window[callbackName]; } catch (_) { window[callbackName] = undefined; }
+  }
+
+  window[callbackName] = function (response) {
+    cleanup();
+    if (!response || response.success !== true || !Array.isArray(response.subjects) || !Array.isArray(response.files)) {
+      finishDriveLoad(response && response.error ? response.error : "Google Drive returned an unexpected response. Update Code.gs with the dynamic-folder version and redeploy it.");
+      return;
+    }
+
+    const knownDesign = {
+      "trade methodology": { icon: "📘", color: "#eaf0ff", description: "Teaching methods, instructional techniques and learning resources." },
+      "soft skill": { icon: "🤝", color: "#e8f7f0", description: "Communication, teamwork, professional behaviour and employability skills." },
+      "trade theory": { icon: "📚", color: "#fff4e5", description: "Trade concepts, technical knowledge and Information Sheets." },
+      "trade practical": { icon: "🛠️", color: "#f2eaff", description: "Practical training resources, Job Sheets and Operation Sheets." }
+    };
+
+    subjects.splice(0, subjects.length, ...response.subjects.map(item => {
+      const design = knownDesign[String(item.name || "").toLowerCase()] || { icon: "📁", color: "#edf2f7", description: "Study materials and learning resources." };
+      return {
+        id: item.id,
+        name: item.name,
+        driveFolderUrl: item.driveFolderUrl || "",
+        icon: design.icon,
+        color: design.color,
+        description: design.description,
+        materials: []
+      };
+    }));
+
+    driveFolders = Array.isArray(response.folders) ? response.folders : [];
+    response.files.forEach(file => {
+      const subject = subjects.find(item => item.id === file.subjectId);
+      if (!subject) return;
+      const fileName = String(file.name || "Study material.pdf");
+      const title = fileName.replace(/\.pdf$/i, "");
+      const chapterMatch = title.match(/chapter\s*[-_#]?\s*\d+[^.]*/i);
+      subject.materials.push({
+        title,
+        chapter: chapterMatch ? chapterMatch[0].replace(/[_-]+/g, " ") : (String(file.folderPath || "").split("/").filter(Boolean).slice(-1)[0] || "General"),
+        folderPath: file.folderPath || "",
+        type: file.materialType || "Other",
+        url: file.viewUrl || "",
+        previewUrl: file.previewUrl || "",
+        modifiedTime: file.modifiedTime || ""
+      });
+    });
+
+    subjects.forEach(subject => subject.materials.sort((a, b) => a.title.localeCompare(b.title)));
+    renderSubjects();
+    renderHomeSections();
+    renderBookmarks();
+    finishDriveLoad("");
+  };
+
+  script.onerror = function () {
+    cleanup();
+    finishDriveLoad("The Google Drive API could not be loaded. Check that the Web App is deployed for Anyone.");
+  };
+  script.src = DRIVE_API_URL + "?callback=" + callbackName + "&t=" + Date.now();
+  document.head.appendChild(script);
+}
+
+function finishDriveLoad(errorMessage) {
+  driveLoading = false;
+  driveLoadError = errorMessage || "";
+  if (activeSubject) {
+    const type = document.getElementById("typeFilter").value;
+    const list = type === "all" ? activeSubject.materials : activeSubject.materials.filter(item => item.type === type);
+    renderSubjectTree(activeSubject, document.getElementById("materialList"));
+  }
+  if (searchInput.value.trim()) runSearch(searchInput.value);
+}
+
+function runSearch(query) {
+  const term = query.trim().toLowerCase();
+  if (!term) {
+    showOnly(homeView);
+    return;
+  }
+  const results = allMaterials().filter(item =>
+    [item.title, item.chapter, item.folderPath, item.type, item.subjectName].some(value => (value || "").toLowerCase().includes(term))
+  );
+  document.getElementById("resultsSummary").textContent = `${results.length} result${results.length === 1 ? "" : "s"} for “${query.trim()}”`;
+  renderMaterials(results, document.getElementById("searchResults"));
+  if (results.length) showOnly(searchView);
+  else showOnly(emptyView);
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+function escapeAttribute(value) { return escapeHTML(value); }
+
+document.getElementById("closePdfViewer").addEventListener("click", closePdfViewer);
+document.getElementById("backButton").addEventListener("click", () => {
+  activeSubject = null;
+  showOnly(homeView);
+});
+document.getElementById("homeLink").addEventListener("click", event => {
+  event.preventDefault();
+  searchInput.value = "";
+  activeSubject = null;
+  showOnly(homeView);
+});
+document.getElementById("typeFilter").addEventListener("change", event => {
+  if (!activeSubject) return;
+  const type = event.target.value;
+  renderSubjectTree(activeSubject, document.getElementById("materialList"));
+});
+searchInput.addEventListener("input", event => runSearch(event.target.value));
+document.getElementById("clearSearch").addEventListener("click", () => {
+  searchInput.value = "";
+  showOnly(homeView);
+});
+document.getElementById("emptyClear").addEventListener("click", () => {
+  searchInput.value = "";
+  showOnly(homeView);
+});
+
+const themeToggle = document.getElementById("themeToggle");
+function applyTheme(theme) {
+  document.body.dataset.theme = theme;
+  const dark = theme === "dark";
+  themeToggle.innerHTML = dark ? '☀️ <span>Light mode</span>' : '🌙 <span>Dark mode</span>';
+  themeToggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+  themeToggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+}
+let savedTheme = "dark";
+try { savedTheme = localStorage.getItem("cits-theme") || "dark"; } catch (_) {}
+applyTheme(savedTheme);
+themeToggle.addEventListener("click", () => {
+  const next = document.body.dataset.theme === "dark" ? "light" : "dark";
+  applyTheme(next);
+  try { localStorage.setItem("cits-theme", next); } catch (_) {}
+});
+
+subjectGrid.innerHTML = '<div class="empty-state"><div class="empty-icon">📂</div><h2>Loading subjects</h2><p>Discovering folders in Google Drive...</p></div>';
+showOnly(homeView);
+renderBookmarks();
+loadDriveMaterials();

@@ -1,0 +1,46 @@
+CITS STUDY PORTAL - DYNAMIC GOOGLE DRIVE VERSION
+
+WHAT THIS VERSION DOES
+- Discovers every immediate subfolder inside your main CITS STUDY MATERIAL Drive folder as a subject card.
+- Recursively discovers all nested folders beneath each subject.
+- Lists PDF files in their correct folder hierarchy.
+- Keeps the mobile-friendly portal, in-page Google Drive PDF preview, and Rakesh Gangal header credit.
+- New folders and PDFs appear after students refresh the website. The portal does not require a GitHub update for ordinary Drive folder/file additions.
+
+IMPORTANT: UPDATE GOOGLE APPS SCRIPT FIRST
+1. Open your existing CITS Study Portal API Apps Script project.
+2. Replace all Code.gs content with the Code.gs file included in this ZIP.
+3. Save the project.
+4. Select Deploy > Manage deployments.
+5. Edit the existing Web App deployment (pencil icon).
+6. For Version, choose New version. Keep Execute as: Me and Who has access: Anyone.
+7. Click Deploy. Keep using the same /exec URL already configured in script.js.
+8. Test the /exec URL. It should return success:true and include subjects, folders, and files arrays.
+
+THEN UPDATE THE WEBSITE
+1. Upload index.html, style.css, script.js, and the assets folder to your GitHub Pages repository, replacing the old versions.
+2. Commit the changes and wait for GitHub Pages to publish.
+
+HOW AUTOMATIC DISCOVERY WORKS
+- Every immediate child folder inside the main Drive folder becomes a subject card.
+- Every folder below that subject is displayed as a nested folder.
+- PDF files are shown inside their actual folder.
+- Refresh the website to fetch the current Drive structure. No scheduled polling is configured.
+
+DRIVE ACCESS / PRIVACY
+- The Apps Script executes as the owner and can read the configured main folder and its descendants. Keep only student-shareable material in that main folder.
+- The website exposes folder names and PDF metadata to anyone who can access the public endpoint.
+- For students to open previews, the relevant PDFs must be shared with them (for example, Anyone with the link - Viewer, if public access is intended).
+- The script is read-only: it does not edit or delete Drive files.
+
+LATEST WEBSITE FEATURES
+- Recently uploaded section appears near the top of the home page (latest six PDFs by Drive modified date).
+- Chapter-wise browser groups and filters files using the last folder name / detected chapter name.
+- Dark mode toggle is in the header. The selected theme is remembered in the same browser.
+- The large welcome banner has been moved below the study sections near the bottom of the page.
+- Existing dynamic Drive discovery, nested folders, PDF preview, search, and creator credit remain.
+
+
+THEME UPDATE - CYBER BLACK
+Default theme: Cyber Black (deep black/charcoal with bright cyan #00F5D4).
+Students can switch between dark and light mode using the header toggle. Their choice is saved in their browser. Smooth animations respect the device reduced-motion accessibility setting.

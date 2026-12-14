@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CITS Study Material Portal - organized notes, information sheets, job sheets and operation sheets.">
+  <title>CITS Learning Hub | Study Material</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" id="homeLink" aria-label="CITS Learning Hub home">
+      <span class="brand-mark">C</span>
+      <span><strong>CITS Learning Hub</strong><small>Study Material Portal</small></span>
+    </a>
+    <div class="top-actions">
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Toggle dark mode">🌙 <span>Dark mode</span></button>
+      <div class="creator-credit header-credit" aria-label="Website created and maintained by Rakesh Gangal">
+        <img src="assets/rakesh-gangal.webp" alt="Rakesh Gangal" fetchpriority="high">
+        <span><small>Website created &amp; maintained by</small><strong>Rakesh Gangal</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="drive-library-row">
+      <div>
+        <strong>Browse the complete Google Drive library</strong>
+        <p>Open the original CITS_STUDY_MATERIAL folder.</p>
+      </div>
+      <a class="drive-library-button" href="https://drive.google.com/drive/folders/1qJBsky4U1AgVtTb3lX9u-hj7nARndTnI?usp=sharing" target="_blank" rel="noopener noreferrer">Open Drive ↗</a>
+    </section>
+
+    <section class="toolbar" aria-label="Search study materials">
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input id="searchInput" type="search" placeholder="Search subjects, folders or file names..." autocomplete="off">
+        <kbd>SEARCH</kbd>
+      </div>
+    </section>
+
+    <section id="homeView">
+      <div class="section-heading">
+        <div><p class="eyebrow">EXPLORE YOUR SYLLABUS</p><h2>Study subjects</h2></div>
+        <span class="section-note" id="subjectCount">4 subjects</span>
+      </div>
+      <div class="subject-grid" id="subjectGrid"></div>
+      <section class="help-strip">
+        <div class="help-icon">i</div>
+        <div><strong>Can't find a file?</strong><p>Try searching with the chapter name or material type, such as “Information Sheet” or “Job Sheet”.</p></div>
+      </section>
+    <section class="bookmark-section" id="bookmarkSection">
+      <div class="section-heading"><div><p class="eyebrow">YOUR SAVED RESOURCES</p><h2>My Bookmarks <span class="bookmark-count" id="bookmarkCount">0</span></h2></div><span class="section-note">Saved on this device</span></div>
+      <div id="bookmarkMaterials" class="material-list compact-list"></div>
+    </section>
+
+    <section class="recent-section" id="recentSection">
+      <div class="section-heading"><div><p class="eyebrow">LATEST STUDY FILES</p><h2>Recently uploaded</h2></div><span class="section-note">Latest additions from Drive</span></div>
+      <div id="recentMaterials" class="material-list compact-list"></div>
+    </section>
+
+    </section>
+
+
+
+    <section id="subjectView" class="hidden">
+      <button class="back-button" id="backButton">← All subjects</button>
+      <div class="subject-banner">
+        <div class="subject-icon" id="detailIcon"></div>
+        <div><p class="eyebrow">SUBJECT LIBRARY</p><h2 id="detailTitle"></h2><p id="detailDescription"></p></div>
+      </div>
+      <div class="subject-drive-action" id="subjectDriveAction">
+        <div><strong>Open this subject's Google Drive folder</strong><p>Browse all files and subfolders stored for this subject.</p></div>
+        <a id="subjectDriveLink" class="drive-library-button" href="#" target="_blank" rel="noopener noreferrer">Open subject folder ↗</a>
+      </div>
+      <div class="filter-row">
+        <h3>Learning materials</h3>
+        <label class="filter-label">Material type
+          <select id="typeFilter">
+            <option value="all">All materials</option>
+            <option value="Information Sheet">Information Sheet</option>
+            <option value="Job Sheet">Job Sheet</option>
+            <option value="Operation Sheet">Operation Sheet</option>
+            <option value="Notes">Notes</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+      </div>
+      <div id="materialList" class="material-list"></div>
+    </section>
+
+    <section id="searchView" class="hidden">
+      <div class="section-heading">
+        <div><p class="eyebrow">PORTAL SEARCH</p><h2>Search results</h2></div>
+        <button class="text-button" id="clearSearch">Clear search</button>
+      </div>
+      <p class="results-summary" id="resultsSummary"></p>
+      <div id="searchResults" class="material-list"></div>
+    </section>
+
+    <section id="pdfViewerView" class="pdf-viewer-view hidden" aria-label="PDF document viewer">
+      <div class="pdf-viewer-toolbar">
+        <button class="back-button" id="closePdfViewer" type="button">← Back to materials</button>
+        <div class="pdf-viewer-heading">
+          <strong id="pdfViewerTitle">PDF Preview</strong>
+          <span>Read comfortably on your phone or computer</span>
+        </div>
+        <a id="openPdfInDrive" class="drive-library-button" href="#" target="_blank" rel="noopener noreferrer">Open in Drive ↗</a>
+      </div>
+      <div class="pdf-frame-wrap">
+        <iframe id="pdfFrame" title="Study material PDF preview" src="about:blank" loading="lazy" allow="autoplay" referrerpolicy="no-referrer"></iframe>
+      </div>
+      <p class="pdf-viewer-help">If the preview does not load, use “Open in Drive”. The file must be shared with students as a viewer.</p>
+    </section>
+
+    <section id="emptyView" class="empty-state hidden">
+      <div class="empty-icon">⌕</div>
+      <h2>No materials found</h2>
+      <p>Try another keyword or clear the search.</p>
+      <button class="primary-button" id="emptyClear">Back to subjects</button>
+    </section>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">YOUR LEARNING RESOURCE CENTRE</p>
+        <h1>Learn, practise<br><span>and grow.</span></h1>
+        <p class="hero-text">Find your CITS study materials in one organized place. Choose a subject, browse its folders and access your learning resources.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-circle"></div>
+        <div class="art-card card-back">▤<small>NOTES</small></div>
+        <div class="art-card card-front">✓<small>PRACTISE</small></div>
+        <div class="art-spark">✦</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-brand"><span class="brand-mark small">C</span><strong>CITS Learning Hub</strong></div>
+    <p>Organized learning resources for CITS students.</p>
+    <small>Study materials are stored and shared through Google Drive.</small>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
