@@ -227,11 +227,53 @@ function openPdfViewer(material) {
   document.getElementById("pdfViewerTitle").textContent = material.title || "Study material PDF";
   document.getElementById("openPdfInDrive").href = material.url || previewUrl;
   document.getElementById("pdfFrame").src = previewUrl;
+  resetPdfFullscreen();
   showOnly(pdfViewerView);
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function resetPdfFullscreen() {
+  pdfViewerView.classList.remove("pdf-fullscreen-fallback");
+  const button = document.getElementById("pdfFullscreenButton");
+  if (button) { button.textContent = "⛶ Full screen"; button.setAttribute("aria-pressed", "false"); }
+}
+
+async function togglePdfFullscreen() {
+  const button = document.getElementById("pdfFullscreenButton");
+  try {
+    if (document.fullscreenElement === pdfViewerView) {
+      await document.exitFullscreen();
+      return;
+    }
+    if (pdfViewerView.requestFullscreen) {
+      await pdfViewerView.requestFullscreen();
+    } else {
+      // Fallback for mobile browsers that do not support the Fullscreen API.
+      pdfViewerView.classList.toggle("pdf-fullscreen-fallback");
+      const active = pdfViewerView.classList.contains("pdf-fullscreen-fallback");
+      button.textContent = active ? "✕ Exit full screen" : "⛶ Full screen";
+      button.setAttribute("aria-pressed", String(active));
+    }
+  } catch (error) {
+    // If native full screen is blocked, use the responsive fixed-position fallback.
+    pdfViewerView.classList.add("pdf-fullscreen-fallback");
+    button.textContent = "✕ Exit full screen";
+    button.setAttribute("aria-pressed", "true");
+  }
+}
+
+document.addEventListener("fullscreenchange", () => {
+  const active = document.fullscreenElement === pdfViewerView;
+  const button = document.getElementById("pdfFullscreenButton");
+  if (button) {
+    button.textContent = active ? "✕ Exit full screen" : "⛶ Full screen";
+    button.setAttribute("aria-pressed", String(active));
+  }
+});
+
 function closePdfViewer() {
+  if (document.fullscreenElement === pdfViewerView && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  resetPdfFullscreen();
   document.getElementById("pdfFrame").src = "about:blank";
   showOnly(previousView || homeView);
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -346,6 +388,7 @@ function escapeHTML(value) {
 function escapeAttribute(value) { return escapeHTML(value); }
 
 document.getElementById("closePdfViewer").addEventListener("click", closePdfViewer);
+document.getElementById("pdfFullscreenButton").addEventListener("click", togglePdfFullscreen);
 document.getElementById("backButton").addEventListener("click", () => {
   activeSubject = null;
   showOnly(homeView);
@@ -361,6 +404,35 @@ document.getElementById("typeFilter").addEventListener("change", event => {
   const type = event.target.value;
   renderSubjectTree(activeSubject, document.getElementById("materialList"));
 });
+const searchWrap = document.getElementById("searchWrap");
+const searchToggle = document.getElementById("searchToggle");
+
+function setSearchExpanded(expanded) {
+  searchWrap.classList.toggle("is-expanded", expanded);
+  searchToggle.setAttribute("aria-expanded", String(expanded));
+  searchToggle.setAttribute("aria-label", expanded ? "Close search" : "Open search");
+  searchToggle.title = expanded ? "Close search" : "Search";
+  if (expanded) {
+    window.setTimeout(() => searchInput.focus(), 80);
+  } else if (!searchInput.value.trim()) {
+    searchInput.blur();
+  }
+}
+
+searchToggle.addEventListener("click", () => {
+  const expanded = searchWrap.classList.contains("is-expanded");
+  setSearchExpanded(!expanded);
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && searchWrap.classList.contains("is-expanded")) {
+    if (searchInput.value.trim()) {
+      searchInput.value = "";
+      runSearch("");
+    }
+    setSearchExpanded(false);
+  }
+});
+
 searchInput.addEventListener("input", event => runSearch(event.target.value));
 document.getElementById("clearSearch").addEventListener("click", () => {
   searchInput.value = "";

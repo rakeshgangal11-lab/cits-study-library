@@ -32,11 +32,33 @@
     </section>
 
     <section class="toolbar" aria-label="Search study materials">
-      <div class="search-wrap">
-        <span class="search-icon" aria-hidden="true">⌕</span>
-        <input id="searchInput" type="search" placeholder="Search subjects, folders or file names..." autocomplete="off">
+      <div class="search-wrap" id="searchWrap">
+        <button class="search-icon" id="searchToggle" type="button"
+          aria-label="Open search" aria-expanded="false" aria-controls="searchInput"
+          title="Search"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="10.8" cy="10.8" r="6.8"></circle>
+          <path d="m16 16 5 5"></path>
+        </svg></button>
+        <input id="searchInput" type="search" placeholder="Search subjects, folders or file names..." autocomplete="off"
+          aria-label="Search subjects, folders or file names">
         <kbd>SEARCH</kbd>
       </div>
+    </section>
+
+    <section class="how-to-use" aria-labelledby="howToUseTitle">
+      <div class="how-to-use-heading">
+        <p class="eyebrow">STUDENT QUICK GUIDE</p>
+        <h2 id="howToUseTitle">वेबसाइट का उपयोग कैसे करें?</h2>
+        <p>अपना स्टडी मटेरियल आसानी से खोजने और पढ़ने के लिए नीचे दिए गए चरणों का पालन करें।</p>
+      </div>
+      <ol class="how-to-use-list">
+        <li><span class="guide-number">1</span><div><strong>अपना विषय चुनें</strong><p>Study Subjects में से अपना विषय चुनें, जैसे Trade Theory या Trade Practical।</p></div></li>
+        <li><span class="guide-number">2</span><div><strong>फोल्डर खोलें</strong><p>मुख्य फोल्डर पर क्लिक करें। फिर अपनी जरूरत के अनुसार सब-फोल्डर खोलते जाएँ।</p></div></li>
+        <li><span class="guide-number">3</span><div><strong>PDF पढ़ें</strong><p>जिस PDF को पढ़ना है, उसे खोलें। Full Screen बटन दबाकर मोबाइल या कंप्यूटर की स्क्रीन पर बड़ा करके पढ़ें।</p></div></li>
+        <li><span class="guide-number">4</span><div><strong>जरूरी फाइल सेव करें</strong><p>Bookmark बटन दबाकर जरूरी PDF को My Bookmarks में सेव करें। यह सेविंग इसी डिवाइस के ब्राउज़र में रहती है।</p></div></li>
+        <li><span class="guide-number">5</span><div><strong>सर्च और नई फाइलें देखें</strong><p>ऊपर दिए गए Search बॉक्स से विषय, फोल्डर या फाइल खोजें। नई अपलोड की गई फाइलें होम पेज के Recently Uploaded भाग में मिलेंगी।</p></div></li>
+      </ol>
+      <p class="guide-note">ध्यान दें: PDF न खुले तो “Open in Drive” चुनें। इंटरनेट कनेक्शन चालू रखें।</p>
     </section>
 
     <section id="homeView">
@@ -105,6 +127,7 @@
           <strong id="pdfViewerTitle">PDF Preview</strong>
           <span>Read comfortably on your phone or computer</span>
         </div>
+        <button id="pdfFullscreenButton" class="drive-library-button pdf-fullscreen-button" type="button" aria-label="View PDF full screen" aria-pressed="false">⛶ Full screen</button>
         <a id="openPdfInDrive" class="drive-library-button" href="#" target="_blank" rel="noopener noreferrer">Open in Drive ↗</a>
       </div>
       <div class="pdf-frame-wrap">
@@ -122,17 +145,12 @@
 
     <section class="hero">
       <div class="hero-copy">
-        <p class="eyebrow">YOUR LEARNING RESOURCE CENTRE</p>
         <h1>Learn, practise<br><span>and grow.</span></h1>
         <p class="hero-text">Find your CITS study materials in one organized place. Choose a subject, browse its folders and access your learning resources.</p>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="art-circle"></div>
-        <div class="art-card card-back">▤<small>NOTES</small></div>
-        <div class="art-card card-front">✓<small>PRACTISE</small></div>
-        <div class="art-spark">✦</div>
-      </div>
     </section>
+
+
   </main>
 
   <footer class="footer">
