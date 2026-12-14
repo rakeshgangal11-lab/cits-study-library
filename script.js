@@ -11,6 +11,7 @@ const subjectView = document.getElementById("subjectView");
 const searchView = document.getElementById("searchView");
 const emptyView = document.getElementById("emptyView");
 const pdfViewerView = document.getElementById("pdfViewerView");
+const howToUse = document.querySelector(".how-to-use");
 let previousView = homeView;
 const subjectGrid = document.getElementById("subjectGrid");
 const searchInput = document.getElementById("searchInput");
@@ -60,6 +61,8 @@ function renderHomeSections() {
 function showOnly(view) {
   [homeView, subjectView, searchView, emptyView, pdfViewerView].forEach(section => section.classList.add("hidden"));
   view.classList.remove("hidden");
+  // The Hindi quick guide belongs only to the homepage.
+  if (howToUse) howToUse.classList.toggle("hidden", view !== homeView);
 }
 
 function renderSubjects() {

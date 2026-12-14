@@ -482,3 +482,100 @@ body[data-theme="light"] .how-to-use-list li { background: #f5fafb; border-color
   .search-wrap.is-expanded { width: 100%; }
   .search-wrap.is-expanded kbd { display: none; }
 }
+
+
+/* Device-first responsive refinements (phones, small phones and tablets) */
+html { width:100%; max-width:100%; overflow-x:hidden; }
+body { width:100%; max-width:100%; overflow-x:hidden; }
+img, iframe { max-width:100%; }
+.container { min-width:0; }
+.subject-grid, .material-list, .how-to-use-list { min-width:0; }
+.subject-card, .material-card, .drive-folder-heading { min-width:0; }
+.material-info, .folder-name, .subject-banner > div:last-child { min-width:0; }
+
+@media (max-width: 900px) {
+  .topbar { padding-left:4%; padding-right:4%; }
+  .container { width:min(94%, 760px); }
+  .subject-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .hero-art { margin-right:0; transform:scale(.88); transform-origin:right center; }
+}
+
+@media (max-width: 600px) {
+  .topbar { min-height:0; height:auto; padding:10px 4%; gap:10px; flex-wrap:wrap; }
+  .brand { flex:1 1 150px; min-width:0; }
+  .top-actions { flex:0 1 auto; gap:7px; }
+  .theme-toggle { padding:8px 9px; font-size:11px; white-space:nowrap; }
+  .theme-toggle span { display:none; }
+  .header-credit { max-width:100%; }
+  .container { width:92%; }
+  .drive-library-row { align-items:stretch; gap:10px; padding:14px; margin-bottom:18px; }
+  .drive-library-row > div { min-width:0; }
+  .drive-library-row strong { font-size:12px; line-height:1.45; }
+  .drive-library-row p { font-size:10px; line-height:1.5; }
+  .drive-library-row .drive-library-button { align-self:flex-start; }
+  .toolbar { margin-bottom:22px; }
+  .search-wrap { max-width:100%; }
+  .search-wrap.is-expanded { width:100%; min-width:0; }
+  .search-wrap.is-expanded input { width:100%; min-width:0; font-size:13px; }
+  .hero { min-height:0; margin:18px 0 22px; padding:25px 20px; border-radius:18px; }
+  .hero-copy { width:100%; max-width:none; }
+  .hero-art { display:none; }
+  h1 { font-size:clamp(30px,9vw,39px); letter-spacing:-1.2px; overflow-wrap:anywhere; }
+  .hero-text { font-size:13px; line-height:1.65; }
+  .how-to-use { margin:18px 0 28px; padding:18px 14px; border-radius:15px; }
+  .how-to-use-heading h2 { font-size:21px; }
+  .how-to-use-heading > p:last-child { font-size:12px; }
+  .how-to-use-list { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .how-to-use-list li { gap:10px; padding:12px; }
+  .how-to-use-list strong { font-size:13px; }
+  .how-to-use-list p, .guide-note { font-size:11px; line-height:1.65; }
+  .section-heading { align-items:flex-start; gap:8px; flex-wrap:wrap; }
+  .section-heading h2,.subject-banner h2 { font-size:21px; overflow-wrap:anywhere; }
+  .section-note { font-size:10px; }
+  .subject-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .subject-card { min-height:145px; padding:14px 11px; border-radius:13px; }
+  .subject-card h3 { font-size:12px; overflow-wrap:anywhere; }
+  .subject-card p { font-size:10px; overflow-wrap:anywhere; }
+  .subject-banner { align-items:flex-start; padding:14px; gap:10px; }
+  .subject-banner .subject-icon { width:40px; height:40px; }
+  .subject-banner p:last-child { line-height:1.55; overflow-wrap:anywhere; }
+  .subject-drive-action { padding:13px; gap:10px; }
+  .filter-row { gap:10px; }
+  .filter-label { align-items:flex-start; flex-direction:column; gap:6px; }
+  .filter-label select { width:100%; max-width:none; min-height:42px; }
+  .material-card { align-items:flex-start; flex-wrap:wrap; padding:11px; gap:9px; }
+  .file-icon { width:36px; height:39px; }
+  .material-info { flex:1 1 calc(100% - 50px); }
+  .material-info h4 { font-size:12px; line-height:1.45; }
+  .material-meta { font-size:9px; }
+  .material-card .open-button { margin-left:45px; }
+  .drive-folder-heading { padding:11px; gap:7px; font-size:11px; }
+  .drive-folder-content { margin-left:7px; padding-left:7px; }
+  .folder-count { font-size:9px; white-space:nowrap; }
+  .pdf-viewer-toolbar { align-items:flex-start; }
+  .pdf-viewer-toolbar .drive-library-button { white-space:normal; }
+  .pdf-frame-wrap { width:100%; height:calc(100dvh - 155px); min-height:360px; }
+  .footer { padding:20px 12px 24px; }
+}
+
+@media (max-width: 380px) {
+  .topbar { padding-left:3%; padding-right:3%; }
+  .brand { gap:6px; flex-basis:130px; }
+  .brand-mark { width:32px; height:32px; }
+  .brand strong { font-size:11px; }
+  .creator-credit { gap:6px; padding:4px 7px 4px 4px; }
+  .creator-credit img { width:36px; height:36px; }
+  .creator-credit span small { font-size:7px; }
+  .creator-credit strong { font-size:10px; }
+  .theme-toggle { padding:7px; }
+  .container { width:94%; }
+  .subject-grid { grid-template-columns:minmax(0,1fr); }
+  .subject-card { min-height:0; }
+  .drive-library-row .drive-library-button { font-size:10px; padding:9px 10px; }
+  .how-to-use-heading h2 { font-size:19px; }
+}
+
+@media (min-width: 601px) and (max-width: 900px) {
+  .how-to-use-list { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .drive-library-row { gap:12px; }
+}
