@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CITS Study Material Library • View-Only Study Portal</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Font Awesome for clean academic/UI icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-900">
+
+  <!-- ===================================================================== -->
+  <!-- TOP ACCESSIBILITY & VIEW-ONLY NOTICE BANNER                           -->
+  <!-- ===================================================================== -->
+  <div class="bg-slate-900 text-slate-200 text-xs sm:text-sm py-2 px-4 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+          <i class="fa-solid fa-eye text-[11px]"></i> View-Only Portal
+        </span>
+        <span class="text-slate-300 hidden sm:inline">All CITS syllabus PDFs, Information Sheets, Job Sheets &amp; Operation Sheets in one place.</span>
+      </div>
+      <button
+        id="openSetupBtn"
+        type="button"
+        class="inline-flex items-center gap-1.5 text-xs font-medium text-brand-200 hover:text-white bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer"
+      >
+        <i class="fa-solid fa-sliders"></i> Setup &amp; Paste Drive Links
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN HEADER WITH SEARCH BAR                                           -->
+  <!-- ===================================================================== -->
+  <header class="bg-white border-b border-slate-200 shadow-xs sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Brand / Title -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-700 to-brand-900 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <i class="fa-solid fa-book-open-reader text-xl"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">
+                CITS Study Material Library
+              </h1>
+              <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-brand-50 text-brand-700 border border-brand-200">
+                DGT Syllabus
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              View-Only Digital Study Portal for Trainees &amp; Instructors
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick Search / Filter Bar -->
+        <div class="w-full lg:w-96 relative">
+          <label for="searchInput" class="sr-only">Search chapters or resources</label>
+          <div class="relative flex items-center">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 text-slate-400 text-sm pointer-events-none"></i>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Search chapter, info sheet, job sheet..."
+              class="w-full pl-10 pr-10 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-brand-600 focus:bg-white transition"
+            />
+            <button
+              id="clearSearchBtn"
+              type="button"
+              aria-label="Clear search"
+              class="hidden absolute right-3 text-slate-400 hover:text-slate-600 p-1 cursor-pointer"
+            >
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- SUBJECT NAVIGATION TABS                                             -->
+      <!-- =================================================================== -->
+      <nav aria-label="CITS Subjects" class="mt-4 pt-3 border-t border-slate-100 overflow-x-auto">
+        <div id="subjectTabs" class="flex items-center gap-2 min-w-max pb-1" role="tablist">
+          <!-- Tab 01 -->
+          <button
+            type="button"
+            role="tab"
+            data-subject="methodology"
+            aria-selected="true"
+            class="tab-btn active-tab flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer bg-brand-700 text-white shadow-xs"
+          >
+            <span class="px-1.5 py-0.5 text-xs rounded-md bg-white/20 text-white font-bold">01</span>
+            <span>Trade Methodology</span>
+          </button>
+
+          <!-- Tab 02 -->
+          <button
+            type="button"
+            role="tab"
+            data-subject="softskill"
+            aria-selected="false"
+            class="tab-btn flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200/70"
+          >
+            <span class="px-1.5 py-0.5 text-xs rounded-md bg-slate-200 text-slate-700 font-bold">02</span>
+            <span>Soft Skill</span>
+          </button>
+
+          <!-- Tab 03 -->
+          <button
+            type="button"
+            role="tab"
+            data-subject="theory"
+            aria-selected="false"
+            class="tab-btn flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200/70"
+          >
+            <span class="px-1.5 py-0.5 text-xs rounded-md bg-slate-200 text-slate-700 font-bold">03</span>
+            <span>Trade Theory</span>
+            <span class="hidden sm:inline-block text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium">
+              Information Sheets
+            </span>
+          </button>
+
+          <!-- Tab 04 -->
+          <button
+            type="button"
+            role="tab"
+            data-subject="practical"
+            aria-selected="false"
+            class="tab-btn flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200/70"
+          >
+            <span class="px-1.5 py-0.5 text-xs rounded-md bg-slate-200 text-slate-700 font-bold">04</span>
+            <span>Trade Practical</span>
+            <span class="hidden sm:inline-block text-[11px] px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 font-medium">
+              Operation &amp; Job Sheets
+            </span>
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT WORKSPACE                                                -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- Subject Overview & Controls Card -->
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span id="subjectCodeBadge" class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 text-xs font-bold border border-brand-200">
+              SUBJECT 01
+            </span>
+            <h2 id="subjectTitle" class="text-xl sm:text-2xl font-bold text-slate-900">
+              01. Trade Methodology (Training Methodology)
+            </h2>
+          </div>
+          <p id="subjectDescription" class="text-sm text-slate-600 mt-1.5 max-w-3xl">
+            Principles of teaching, lesson planning, demonstration plans, instructional media, evaluation techniques, and workshop management for CITS trainees.
+          </p>
+
+          <!-- Sub-filter Badges (Dynamically shown for Trade Theory / Trade Practical) -->
+          <div id="subFilterContainer" class="hidden flex-wrap items-center gap-2 mt-3.5 pt-3 border-t border-slate-100">
+            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider mr-1">Filter Sheet Type:</span>
+            <div id="subFilterButtons" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Action Buttons: View Mode Toggle & Direct Drive Link -->
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <!-- List vs Grid Toggle -->
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" role="group" aria-label="Folder view layout">
+            <button
+              id="listViewBtn"
+              type="button"
+              class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-xs transition cursor-pointer"
+            >
+              <i class="fa-solid fa-list-ul"></i> List View
+            </button>
+            <button
+              id="gridViewBtn"
+              type="button"
+              class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition cursor-pointer"
+            >
+              <i class="fa-solid fa-grip"></i> Grid View
+            </button>
+          </div>
+
+          <!-- Open in Google Drive Button -->
+          <a
+            id="openDriveExternalBtn"
+            href="https://drive.google.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-brand-700 hover:bg-brand-800 text-white shadow-xs transition"
+          >
+            <i class="fa-brands fa-google-drive"></i>
+            <span>Open in Google Drive (View Only)</span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[11px] opacity-80"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Two-Column Workspace: Embedded Drive Folder (Left/Top) + Syllabus Chapter Index (Right/Bottom) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- ================================================================= -->
+      <!-- EMBEDDED GOOGLE DRIVE VIEWER (7 COLUMNS ON DESKTOP)               -->
+      <!-- ================================================================= -->
+      <section class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs flex flex-col">
+        <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-folder-open text-amber-500"></i>
+            <span class="text-sm font-semibold text-slate-800" id="embedHeaderLabel">Live Google Drive Folder Browser</span>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
+            <i class="fa-solid fa-lock text-emerald-600"></i> Read-only access • No sign-in required
+          </span>
+        </div>
+
+        <!-- Placeholder Notice if Folder ID is still default -->
+        <div id="placeholderNotice" class="p-6 sm:p-8 bg-gradient-to-b from-brand-50/70 to-white border-b border-slate-200">
+          <div class="max-w-lg mx-auto text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-brand-100 text-brand-700 flex items-center justify-center mx-auto">
+              <i class="fa-brands fa-google-drive text-2xl"></i>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">
+              Connect Your Google Drive Folder
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              This window displays your live Google Drive folder once you paste your Folder ID. Click the button below to test your Drive link right now, or paste it permanently in the HTML code.
+            </p>
+            <div class="pt-1 flex flex-wrap justify-center gap-2.5">
+              <button
+                type="button"
+                onclick="openSetupModal()"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-brand-700 hover:bg-brand-800 text-white transition cursor-pointer"
+              >
+                <i class="fa-solid fa-paste"></i> Paste Drive Folder Link Now
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Responsive Google Drive Iframe Wrapper -->
+        <div id="iframeContainer" class="hidden relative w-full bg-white">
+          <iframe
+            id="driveIframe"
+            title="CITS Study Material Google Drive Folder"
+            src="about:blank"
+            class="w-full h-[460px] sm:h-[540px] border-0"
+            loading="lazy"
+          ></iframe>
+        </div>
+
+        <!-- Helpful Tip Footer inside Viewer -->
+        <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2">
+          <span><i class="fa-solid fa-circle-info text-brand-600 mr-1"></i> Click any folder or PDF inside the viewer above to preview in full screen.</span>
+          <span id="currentViewBadge" class="font-semibold text-slate-700">Mode: #list</span>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- STRUCTURED SYLLABUS CHAPTER / SHEET INDEX (5 COLUMNS ON DESKTOP)  -->
+      <!-- ================================================================= -->
+      <aside class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-list-check text-brand-600"></i>
+              <span>Syllabus Chapter Index</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Organized chapter-wise reference guide</p>
+          </div>
+          <span id="chapterCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+            0 Items
+          </span>
+        </div>
+
+        <!-- Chapter Cards List (Populated via JS & filtered by Search / Sheet Type) -->
+        <div id="chapterListContainer" class="space-y-3 max-h-[540px] overflow-y-auto pr-1">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Empty Search State -->
+        <div id="emptySearchState" class="hidden text-center py-8 px-4 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+          <i class="fa-solid fa-folder-minus text-2xl text-slate-400 mb-2"></i>
+          <p class="text-sm font-semibold text-slate-700">No matching chapters found</p>
+          <p class="text-xs text-slate-500 mt-1">Try clearing your search filter or switching subject tabs.</p>
+          <button
+            type="button"
+            onclick="resetFilters()"
+            class="mt-3 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+          >
+            Reset Filters
+          </button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- SETUP & PASTE DRIVE LINKS CONFIGURATION MODAL                         -->
+  <!-- ===================================================================== -->
+  <div
+    id="setupModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="setupModalTitle"
+    class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+  >
+    <div class="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full shadow-xl overflow-hidden my-8">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <i class="fa-brands fa-google-drive text-brand-200 text-lg"></i>
+          <h2 id="setupModalTitle" class="text-base sm:text-lg font-bold">
+            Setup &amp; Paste Google Drive Folder Links
+          </h2>
+        </div>
+        <button
+          id="closeSetupBtn"
+          type="button"
+          aria-label="Close modal"
+          class="text-slate-400 hover:text-white p-1.5 rounded-lg transition cursor-pointer"
+        >
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-900 space-y-1">
+          <p class="font-semibold flex items-center gap-1.5">
+            <i class="fa-solid fa-shield-halved text-amber-600"></i> View-Only Permission Reminder
+          </p>
+          <p class="text-amber-800 leading-relaxed">
+            In Google Drive, right-click each folder &rarr; <strong>Share</strong> &rarr; set General Access to <strong>Anyone with the link</strong> as <strong>Viewer</strong>. You can paste either the full Drive folder URL or just the Folder ID below.
+          </p>
+        </div>
+
+        <form id="driveLinksForm" class="space-y-4">
+          <!-- 01. Trade Methodology Input -->
+          <div>
+            <label for="input-methodology" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+              01. Trade Methodology — Drive Folder URL or ID
+            </label>
+            <input
+              id="input-methodology"
+              type="text"
+              placeholder="e.g., https://drive.google.com/drive/folders/1A2B3C4D5E6F... or 1A2B3C4D5E6F"
+              class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-600"
+            />
+          </div>
+
+          <!-- 02. Soft Skill Input -->
+          <div>
+            <label for="input-softskill" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+              02. Soft Skill — Drive Folder URL or ID
+            </label>
+            <input
+              id="input-softskill"
+              type="text"
+              placeholder="e.g., https://drive.google.com/drive/folders/1A2B3C4D5E6F... or 1A2B3C4D5E6F"
+              class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-600"
+            />
+          </div>
+
+          <!-- 03. Trade Theory Input -->
+          <div>
+            <label for="input-theory" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+              03. Trade Theory (Information Sheets) — Drive Folder URL or ID
+            </label>
+            <input
+              id="input-theory"
+              type="text"
+              placeholder="e.g., https://drive.google.com/drive/folders/1A2B3C4D5E6F... or 1A2B3C4D5E6F"
+              class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-600"
+            />
+          </div>
+
+          <!-- 04. Trade Practical Input -->
+          <div>
+            <label for="input-practical" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1">
+              04. Trade Practical (Operation &amp; Job Sheets) — Drive Folder URL or ID
+            </label>
+            <input
+              id="input-practical"
+              type="text"
+              placeholder="e.g., https://drive.google.com/drive/folders/1A2B3C4D5E6F... or 1A2B3C4D5E6F"
+              class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-600"
+            />
+          </div>
+
+          <!-- Status Message Box -->
+          <div id="setupFeedback" class="hidden p-3 rounded-xl text-xs font-medium"></div>
+
+          <!-- Modal Action Buttons -->
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100">
+            <button
+              type="button"
+              id="copyConfigSnippetBtn"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer"
+            >
+              <i class="fa-solid fa-code"></i> Copy Config Code for HTML
+            </button>
+
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                id="resetDemoBtn"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+              >
+                Clear Saved
+              </button>
+              <button
+                type="submit"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-brand-700 hover:bg-brand-800 text-white shadow-xs transition cursor-pointer"
+              >
+                <i class="fa-solid fa-check"></i> Save &amp; Preview Live
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="bg-white border-t border-slate-200 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-500">
+      <div class="flex items-center gap-2 font-medium text-slate-700">
+        <i class="fa-solid fa-graduation-cap text-brand-700"></i>
+        <span>CITS Study Material Library</span>
+      </div>
+      <p class="text-center sm:text-right">
+        View-Only Access &bull; Materials provided for educational reference
+      </p>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT CONFIGURATION & INTERACTIVE LOGIC                          -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * PERMANENT GOOGLE DRIVE FOLDER CONFIGURATION (EDIT HERE BEFORE HOSTING)
+     * =========================================================================
+     * Replace the placeholder strings ('YOUR_..._FOLDER_ID') below with your
+     * actual Google Drive Folder IDs so every student who opens this website
+     * immediately sees your view-only study folders without needing to paste links.
+     *
+     * How to find your Folder ID:
+     * If your Drive link is: https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOpQrStUvWxYz
+     * Then your Folder ID is: 1AbCdEfGhIjKlMnOpQrStUvWxYz
+     * =========================================================================
+     */
+    const PERMANENT_DRIVE_FOLDERS = {
+      methodology: 'YOUR_TRADE_METHODOLOGY_FOLDER_ID', // 01. Trade Methodology
+      softskill:   'YOUR_SOFT_SKILL_FOLDER_ID',         // 02. Soft Skill
+      theory:      'YOUR_TRADE_THEORY_FOLDER_ID',      // 03. Trade Theory (Information Sheets)
+      practical:   'YOUR_TRADE_PRACTICAL_FOLDER_ID'    // 04. Trade Practical (Operation & Job Sheets)
+    };
+
+    /**
+     * =========================================================================
+     * SAMPLE SYLLABUS CHAPTER INDEX DATA (CUSTOMIZE FOR YOUR CITS TRADE)
+     * =========================================================================
+     * You can add, rename, or remove chapters and sheets below to match your
+     * exact trade syllabus (e.g., Electrician, Fitter, Welder, COPA, Turner).
+     * =========================================================================
+     */
+    const SUBJECT_DATA = {
+      methodology: {
+        code: 'SUBJECT 01',
+        title: '01. Trade Methodology (Training Methodology)',
+        description: 'Principles of teaching, psychology of learning, lesson plan preparation, demonstration plans, instructional media, and trainee evaluation.',
+        subFilters: [],
+        chapters: [
+          {
+            chapter: 'Chapter 01',
+            title: 'Principles of Teaching & Learning Psychology',
+            type: 'Lesson Plan & Notes',
+            badgeColor: 'blue',
+            items: ['Information Sheet 01: Laws of Learning', 'Information Sheet 02: Domains of Learning (Bloom’s Taxonomy)']
+          },
+          {
+            chapter: 'Chapter 02',
+            title: 'Lesson Plan & Demonstration Plan Preparation',
+            type: 'Templates & Samples',
+            badgeColor: 'blue',
+            items: ['Sample Lesson Plan Format (4-Step Method)', 'Sample Demonstration Plan Sheet']
+          },
+          {
+            chapter: 'Chapter 03',
+            title: 'Instructional Media & Visual Aids',
+            type: 'Study Guide',
+            badgeColor: 'blue',
+            items: ['Information Sheet 03: Preparation of Charts & Models', 'Digital Presentation Guidelines']
+          },
+          {
+            chapter: 'Chapter 04',
+            title: 'Testing, Assessment & Workshop Management',
+            type: 'Evaluation',
+            badgeColor: 'blue',
+            items: ['Question Bank Blueprint & Rubrics', '5S Workshop Housekeeping Checklist']
+          }
+        ]
+      },
+      softskill: {
+        code: 'SUBJECT 02',
+        title: '02. Soft Skill (Employability & Communication)',
+        description: 'Workplace communication, interpersonal effectiveness, leadership, time management, interview readiness, and digital literacy.',
+        subFilters: [],
+        chapters: [
+          {
+            chapter: 'Chapter 01',
+            title: 'Effective Verbal & Non-Verbal Communication',
+            type: 'Module Notes',
+            badgeColor: 'purple',
+            items: ['Communication Barriers & Active Listening', 'Body Language & Presentation Etiquette']
+          },
+          {
+            chapter: 'Chapter 02',
+            title: 'Teamwork, Leadership & Conflict Resolution',
+            type: 'Activity Guide',
+            badgeColor: 'purple',
+            items: ['Group Discussion Techniques', 'Problem Solving & Decision Making']
+          },
+          {
+            chapter: 'Chapter 03',
+            title: 'Resume Building & Interview Preparation',
+            type: 'Career Kit',
+            badgeColor: 'purple',
+            items: ['Professional CV / Resume Templates', 'Mock Interview Frequently Asked Questions']
+          }
+        ]
+      },
+      theory: {
+        code: 'SUBJECT 03',
+        title: '03. Trade Theory',
+        description: 'Core theoretical concepts, technical specifications, safety standards, and structured Information Sheets organized by syllabus chapter.',
+        subFilters: ['All', 'Information Sheet'],
+        chapters: [
+          {
+            chapter: 'Chapter 01',
+            title: 'Occupational Safety, Health & Trade Fundamentals',
+            type: 'Information Sheet',
+            badgeColor: 'amber',
+            items: ['Information Sheet 01: Personal Protective Equipment (PPE) & Fire Safety', 'Information Sheet 02: Hand Tools & Measuring Instruments']
+          },
+          {
+            chapter: 'Chapter 02',
+            title: 'Core Trade Systems & Working Principles',
+            type: 'Information Sheet',
+            badgeColor: 'amber',
+            items: ['Information Sheet 03: Fundamental Laws & Circuit/System Diagrams', 'Information Sheet 04: Material Properties & Standards']
+          },
+          {
+            chapter: 'Chapter 03',
+            title: 'Equipment Maintenance & Fault Diagnosis',
+            type: 'Information Sheet',
+            badgeColor: 'amber',
+            items: ['Information Sheet 05: Preventive Maintenance Schedules', 'Information Sheet 06: Troubleshooting Procedures']
+          }
+        ]
+      },
+      practical: {
+        code: 'SUBJECT 04',
+        title: '04. Trade Practical',
+        description: 'Step-by-step workshop exercises, skill procedures, and hands-on tasks divided into Operation Sheets and Job Sheets.',
+        subFilters: ['All', 'Operation Sheet', 'Job Sheet'],
+        chapters: [
+          {
+            chapter: 'Chapter 01',
+            title: 'Basic Workshop Operations & Safety Drills',
+            type: 'Operation Sheet',
+            badgeColor: 'teal',
+            items: ['Operation Sheet 01: Marking, Measuring & Basic Tool Handling', 'Operation Sheet 02: Safety Inspection & Machine Setup']
+          },
+          {
+            chapter: 'Chapter 01',
+            title: 'Foundational Practical Job Execution',
+            type: 'Job Sheet',
+            badgeColor: 'emerald',
+            items: ['Job Sheet 01: Preparation of Basic Practice Assembly', 'Job Sheet 02: Dimensional Accuracy & Tolerance Verification']
+          },
+          {
+            chapter: 'Chapter 02',
+            title: 'Intermediate Sub-Assembly & Testing',
+            type: 'Operation Sheet',
+            badgeColor: 'teal',
+            items: ['Operation Sheet 03: Calibration & Alignment Procedure']
+          },
+          {
+            chapter: 'Chapter 02',
+            title: 'Applied Trade Project & Fault Rectification',
+            type: 'Job Sheet',
+            badgeColor: 'emerald',
+            items: ['Job Sheet 03: Complete Functional Circuit / Mechanical Job', 'Job Sheet 04: Fault Finding & Performance Testing']
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    let activeSubject = 'methodology';
+    let viewMode = 'list'; // 'list' or 'grid'
+    let searchQuery = '';
+    let activeSubFilter = 'All';
+
+    // Load any temporary overrides saved in browser localStorage via Setup Modal
+    const STORAGE_KEY = 'cits_library_drive_ids_v1';
+    let folderIds = { ...PERMANENT_DRIVE_FOLDERS };
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        folderIds = { ...folderIds, ...parsed };
+      }
+    } catch (e) {
+      console.warn('Could not read localStorage settings:', e);
+    }
+
+    // =========================================================================
+    // HELPER: EXTRACT CLEAN FOLDER ID FROM FULL GOOGLE DRIVE URL OR RAW ID
+    // =========================================================================
+    function extractDriveFolderId(input) {
+      if (!input) return '';
+      const trimmed = input.trim();
+      // Match /folders/ID pattern
+      const folderMatch = trimmed.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+      if (folderMatch && folderMatch[1]) return folderMatch[1];
+      // Match ?id=ID pattern
+      const idParamMatch = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (idParamMatch && idParamMatch[1]) return idParamMatch[1];
+      // Otherwise assume user pasted the raw ID directly
+      return trimmed;
+    }
+
+    function isValidConfiguredId(id) {
+      return Boolean(id && !id.startsWith('YOUR_') && id.length >= 10);
+    }
+
+    // =========================================================================
+    // RENDER SUBJECT VIEW (HEADER, IFRAME, CHAPTER LIST)
+    // =========================================================================
+    function renderSubject() {
+      const subject = SUBJECT_DATA[activeSubject];
+      if (!subject) return;
+
+      // Update Header Info
+      document.getElementById('subjectCodeBadge').textContent = subject.code;
+      document.getElementById('subjectTitle').textContent = subject.title;
+      document.getElementById('subjectDescription').textContent = subject.description;
+
+      // Update Sub-filter Pills (for Trade Theory / Trade Practical)
+      const subFilterContainer = document.getElementById('subFilterContainer');
+      const subFilterButtons = document.getElementById('subFilterButtons');
+      if (subject.subFilters && subject.subFilters.length > 0) {
+        subFilterContainer.classList.remove('hidden');
+        subFilterContainer.classList.add('flex');
+        subFilterButtons.innerHTML = subject.subFilters.map(filter => {
+          const isSelected = activeSubFilter === filter;
+          const activeClasses = isSelected
+            ? 'bg-slate-900 text-white border-slate-900'
+            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100';
+          return `
+            <button
+              type="button"
+              onclick="setSubFilter('${filter}')"
+              class="px-3 py-1 rounded-full text-xs font-semibold border transition cursor-pointer ${activeClasses}"
+            >
+              ${filter}
+            </button>
+          `;
+        }).join('');
+      } else {
+        subFilterContainer.classList.add('hidden');
+        subFilterContainer.classList.remove('flex');
+      }
+
+      // Update Google Drive Iframe & External Button
+      const currentFolderId = folderIds[activeSubject];
+      const placeholderNotice = document.getElementById('placeholderNotice');
+      const iframeContainer = document.getElementById('iframeContainer');
+      const driveIframe = document.getElementById('driveIframe');
+      const openDriveExternalBtn = document.getElementById('openDriveExternalBtn');
+      const currentViewBadge = document.getElementById('currentViewBadge');
+
+      currentViewBadge.textContent = `Mode: #${viewMode}`;
+
+      if (isValidConfiguredId(currentFolderId)) {
+        placeholderNotice.classList.add('hidden');
+        iframeContainer.classList.remove('hidden');
+        const embedUrl = `https://drive.google.com/embeddedfolderview?id=${encodeURIComponent(currentFolderId)}#${viewMode}`;
+        if (driveIframe.src !== embedUrl) {
+          driveIframe.src = embedUrl;
+        }
+        openDriveExternalBtn.href = `https://drive.google.com/drive/folders/${encodeURIComponent(currentFolderId)}?usp=sharing`;
+      } else {
+        placeholderNotice.classList.remove('hidden');
+        iframeContainer.classList.add('hidden');
+        driveIframe.src = 'about:blank';
+        openDriveExternalBtn.href = 'https://drive.google.com/';
+      }
+
+      renderChapters();
+    }
+
+    // =========================================================================
+    // RENDER FILTERED CHAPTER CARDS
+    // =========================================================================
+    function renderChapters() {
+      const subject = SUBJECT_DATA[activeSubject];
+      const container = document.getElementById('chapterListContainer');
+      const emptyState = document.getElementById('emptySearchState');
+      const countBadge = document.getElementById('chapterCountBadge');
+
+      const query = searchQuery.toLowerCase().trim();
+
+      const filtered = subject.chapters.filter(ch => {
+        // Check sheet sub-filter
+        if (activeSubFilter !== 'All' && ch.type !== activeSubFilter) {
+          return false;
+        }
+        // Check search query
+        if (!query) return true;
+        const inChapter = ch.chapter.toLowerCase().includes(query);
+        const inTitle = ch.title.toLowerCase().includes(query);
+        const inType = ch.type.toLowerCase().includes(query);
+        const inItems = ch.items.some(item => item.toLowerCase().includes(query));
+        return inChapter || inTitle || inType || inItems;
+      });
+
+      countBadge.textContent = `${filtered.length} ${filtered.length === 1 ? 'Module' : 'Modules'}`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      const badgeColorMap = {
+        blue: 'bg-brand-50 text-brand-700 border-brand-200',
+        purple: 'bg-purple-50 text-purple-700 border-purple-200',
+        amber: 'bg-amber-50 text-amber-800 border-amber-200',
+        teal: 'bg-teal-50 text-teal-800 border-teal-200',
+        emerald: 'bg-emerald-50 text-emerald-800 border-emerald-200'
+      };
+
+      container.innerHTML = filtered.map(ch => {
+        const badgeStyle = badgeColorMap[ch.badgeColor] || badgeColorMap.blue;
+        const itemsHtml = ch.items.map(item => `
+          <li class="flex items-start gap-2 text-xs text-slate-600 py-1">
+            <i class="fa-regular fa-file-pdf text-rose-500 mt-0.5 shrink-0"></i>
+            <span>${item}</span>
+          </li>
+        `).join('');
+
+        return `
+          <article class="p-4 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-white hover:border-brand-300 transition space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-brand-700">
+                ${ch.chapter}
+              </span>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${badgeStyle}">
+                ${ch.type}
+              </span>
+            </div>
+            <h4 class="text-sm font-bold text-slate-900 leading-snug">
+              ${ch.title}
+            </h4>
+            <ul class="pt-1 border-t border-slate-200/70 divide-y divide-slate-100">
+              ${itemsHtml}
+            </ul>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // TAB & VIEW SWITCHING HANDLERS
+    // =========================================================================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        // Reset tab button styles
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.setAttribute('aria-selected', 'false');
+          b.classList.remove('bg-brand-700', 'text-white', 'shadow-xs');
+          b.classList.add('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200/70');
+          const numSpan = b.querySelector('span:first-child');
+          if (numSpan) {
+            numSpan.classList.remove('bg-white/20', 'text-white');
+            numSpan.classList.add('bg-slate-200', 'text-slate-700');
+          }
+        });
+
+        // Activate clicked tab
+        btn.setAttribute('aria-selected', 'true');
+        btn.classList.remove('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200/70');
+        btn.classList.add('bg-brand-700', 'text-white', 'shadow-xs');
+        const activeNumSpan = btn.querySelector('span:first-child');
+        if (activeNumSpan) {
+          activeNumSpan.classList.remove('bg-slate-200', 'text-slate-700');
+          activeNumSpan.classList.add('bg-white/20', 'text-white');
+        }
+
+        activeSubject = btn.dataset.subject;
+        activeSubFilter = 'All';
+        renderSubject();
+      });
+    });
+
+    function setSubFilter(filter) {
+      activeSubFilter = filter;
+      renderSubject();
+    }
+
+    // List / Grid View Buttons
+    const listViewBtn = document.getElementById('listViewBtn');
+    const gridViewBtn = document.getElementById('gridViewBtn');
+
+    listViewBtn.addEventListener('click', () => {
+      viewMode = 'list';
+      listViewBtn.classList.add('bg-white', 'text-slate-900', 'shadow-xs');
+      listViewBtn.classList.remove('text-slate-600');
+      gridViewBtn.classList.remove('bg-white', 'text-slate-900', 'shadow-xs');
+      gridViewBtn.classList.add('text-slate-600');
+      renderSubject();
+    });
+
+    gridViewBtn.addEventListener('click', () => {
+      viewMode = 'grid';
+      gridViewBtn.classList.add('bg-white', 'text-slate-900', 'shadow-xs');
+      gridViewBtn.classList.remove('text-slate-600');
+      listViewBtn.classList.remove('bg-white', 'text-slate-900', 'shadow-xs');
+      listViewBtn.classList.add('text-slate-600');
+      renderSubject();
+    });
+
+    // =========================================================================
+    // SEARCH INPUT HANDLERS
+    // =========================================================================
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      if (searchQuery.length > 0) {
+        clearSearchBtn.classList.remove('hidden');
+      } else {
+        clearSearchBtn.classList.add('hidden');
+      }
+      renderChapters();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      resetFilters();
+    });
+
+    function resetFilters() {
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      activeSubFilter = 'All';
+      renderSubject();
+    }
+
+    // =========================================================================
+    // SETUP & PASTE DRIVE LINKS MODAL LOGIC
+    // =========================================================================
+    const setupModal = document.getElementById('setupModal');
+    const openSetupBtn = document.getElementById('openSetupBtn');
+    const closeSetupBtn = document.getElementById('closeSetupBtn');
+    const driveLinksForm = document.getElementById('driveLinksForm');
+    const setupFeedback = document.getElementById('setupFeedback');
+
+    function openSetupModal() {
+      document.getElementById('input-methodology').value = isValidConfiguredId(folderIds.methodology) ? folderIds.methodology : '';
+      document.getElementById('input-softskill').value   = isValidConfiguredId(folderIds.softskill)   ? folderIds.softskill   : '';
+      document.getElementById('input-theory').value      = isValidConfiguredId(folderIds.theory)      ? folderIds.theory      : '';
+      document.getElementById('input-practical').value   = isValidConfiguredId(folderIds.practical)   ? folderIds.practical   : '';
+      setupFeedback.classList.add('hidden');
+      setupModal.classList.remove('hidden');
+    }
+
+    function closeSetupModal() {
+      setupModal.classList.add('hidden');
+    }
+
+    openSetupBtn.addEventListener('click', openSetupModal);
+    closeSetupBtn.addEventListener('click', closeSetupModal);
+
+    // Close modal when clicking backdrop
+    setupModal.addEventListener('click', (e) => {
+      if (e.target === setupModal) closeSetupModal();
+    });
+
+    // Save & Preview Form Submission
+    driveLinksForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const updated = {
+        methodology: extractDriveFolderId(document.getElementById('input-methodology').value) || PERMANENT_DRIVE_FOLDERS.methodology,
+        softskill:   extractDriveFolderId(document.getElementById('input-softskill').value)   || PERMANENT_DRIVE_FOLDERS.softskill,
+        theory:      extractDriveFolderId(document.getElementById('input-theory').value)      || PERMANENT_DRIVE_FOLDERS.theory,
+        practical:   extractDriveFolderId(document.getElementById('input-practical').value)   || PERMANENT_DRIVE_FOLDERS.practical
+      };
+
+      folderIds = updated;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      } catch (err) {
+        console.warn('Unable to persist to localStorage:', err);
+      }
+
+      renderSubject();
+      closeSetupModal();
+    });
+
+    // Clear saved overrides
+    document.getElementById('resetDemoBtn').addEventListener('click', () => {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {}
+      folderIds = { ...PERMANENT_DRIVE_FOLDERS };
+      document.getElementById('input-methodology').value = '';
+      document.getElementById('input-softskill').value = '';
+      document.getElementById('input-theory').value = '';
+      document.getElementById('input-practical').value = '';
+      showSetupFeedback('Cleared saved browser links. Reverted to default HTML configuration.', 'bg-slate-100 text-slate-700');
+      renderSubject();
+    });
+
+    // Copy JavaScript snippet so owner can paste permanently into HTML file
+    document.getElementById('copyConfigSnippetBtn').addEventListener('click', () => {
+      const mId = extractDriveFolderId(document.getElementById('input-methodology').value) || 'YOUR_TRADE_METHODOLOGY_FOLDER_ID';
+      const sId = extractDriveFolderId(document.getElementById('input-softskill').value)   || 'YOUR_SOFT_SKILL_FOLDER_ID';
+      const tId = extractDriveFolderId(document.getElementById('input-theory').value)      || 'YOUR_TRADE_THEORY_FOLDER_ID';
+      const pId = extractDriveFolderId(document.getElementById('input-practical').value)   || 'YOUR_TRADE_PRACTICAL_FOLDER_ID';
+
+      const snippet = `const PERMANENT_DRIVE_FOLDERS = {\n  methodology: '${mId}',\n  softskill:   '${sId}',\n  theory:      '${tId}',\n  practical:   '${pId}'\n};`;
+
+      const tempTextarea = document.createElement('textarea');
+      tempTextarea.value = snippet;
+      document.body.appendChild(tempTextarea);
+      tempTextarea.select();
+      try {
+        document.execCommand('copy');
+        showSetupFeedback('Copied! Paste this block over PERMANENT_DRIVE_FOLDERS in your index.html file before publishing.', 'bg-emerald-50 text-emerald-800 border border-emerald-200');
+      } catch (err) {
+        showSetupFeedback('Could not copy automatically. Please copy your Folder IDs into PERMANENT_DRIVE_FOLDERS in index.html.', 'bg-amber-50 text-amber-800 border border-amber-200');
+      }
+      document.body.removeChild(tempTextarea);
+    });
+
+    function showSetupFeedback(message, classes) {
+      setupFeedback.textContent = message;
+      setupFeedback.className = `p-3 rounded-xl text-xs font-medium ${classes}`;
+      setupFeedback.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // INITIALIZE PORTAL ON LOAD
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSubject();
+    });
+  </script>
+</body>
+</html>
