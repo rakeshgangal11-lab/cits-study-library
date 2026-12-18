@@ -66,3 +66,34 @@ PART E: STUDYING-STUDENT LOADING ANIMATION
 - The same animation appears while a PDF preview is opening, then disappears when the preview loads.
 - The illustration and motion are built into HTML/CSS; no external image or animation library is required.
 - The animation respects the device's reduced-motion accessibility setting.
+
+PART F: INSTALL AS A WEB APP (PWA)
+----------------------------------
+- The header includes an Install App option.
+- On supported Android/Chrome/Edge browsers, the button opens the native install prompt.
+- On iPhone/iPad, use Safari > Share > Add to Home Screen. The Install App button displays these steps when the browser has no native prompt.
+- GitHub Pages serves the site over HTTPS, which is required for PWA installation and service workers.
+- The manifest, app icons, and service worker are included in this package. The service worker caches the website shell for faster repeat loading; live Google Drive files still require an internet connection.
+
+PART G: MOBILE BACK BUTTON AND FULL-SCREEN PDF
+----------------------------------------------
+- Portal navigation is added to browser history. The phone/browser Back button returns from a PDF to its previous subject/search screen, and from a subject to the home page.
+- In full-screen PDF mode, the toolbar is a compact overlay. On desktop it appears on hover or keyboard focus and contains only Back and Close (exit full screen) controls.
+- Touch devices have a compact translucent control strip because phones/tablets do not have a hover pointer.
+
+PART H: TEXT VISIBILITY
+-----------------------
+- Text weights and contrast have been increased for headings, file names, folder names, and supporting text.
+
+WEBSITE UPDATE ONLY
+-------------------
+For these front-end/PWA changes, upload the complete contents of this ZIP to the GitHub Pages repository and commit. No Google Apps Script redeployment is needed because Code.gs and the Drive API endpoint have not changed.
+
+
+PART I: LOADING ANIMATION AND FULL-SCREEN BACK CONTROL
+----------------------------------------------------
+- The animated studying-student screen appears while the portal initially connects to Google Drive.
+- It also appears while a PDF preview is opening or being restored through browser Back/Forward navigation.
+- The loader closes when the relevant load completes, or after a safety timeout if the remote preview does not respond.
+- The PDF Back button is hidden during normal (non-full-screen) preview and appears only in full-screen mode.
+- In full-screen mode, the Back and Close controls remain available through hover, keyboard focus, or touch.

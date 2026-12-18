@@ -2,9 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
   <meta name="description" content="CITS Study Material Portal - organized notes, information sheets, job sheets and operation sheets.">
   <title>CITS Learning Hub | Study Material</title>
+  <meta name="theme-color" content="#f6f8fc">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -59,6 +64,7 @@
       <span><strong>CITS Learning Hub</strong><small>Study Material Portal</small></span>
     </a>
     <div class="top-actions">
+      <button class="install-app-button" id="installAppButton" type="button">⬇ <span>Install App</span></button>
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Toggle dark mode">🌙 <span>Dark mode</span></button>
     </div>
   </header>
@@ -163,6 +169,7 @@
         </div>
         <button id="pdfFullscreenButton" class="drive-library-button pdf-fullscreen-button" type="button" aria-label="View PDF full screen" aria-pressed="false">⛶ Full screen</button>
         <a id="openPdfInDrive" class="drive-library-button" href="#" target="_blank" rel="noopener noreferrer">Open in Drive ↗</a>
+        <button id="exitFullscreenButton" class="pdf-exit-fullscreen" type="button" aria-label="Close full screen" title="Exit full screen">✕</button>
       </div>
       <div class="pdf-frame-wrap">
         <iframe id="pdfFrame" title="Study material PDF preview" src="about:blank" loading="lazy" allow="autoplay" referrerpolicy="no-referrer"></iframe>

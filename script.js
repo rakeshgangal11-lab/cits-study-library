@@ -25,6 +25,10 @@ function hideStudyLoader() {
   if (studyLoaderTimeout) { window.clearTimeout(studyLoaderTimeout); studyLoaderTimeout = null; }
 }
 let previousView = homeView;
+let currentPdfMaterial = null;
+let installPromptEvent = null;
+let isRestoringHistory = false;
+window.history.replaceState({ citsApp: true, view: "home" }, "", window.location.href);
 const subjectGrid = document.getElementById("subjectGrid");
 const searchInput = document.getElementById("searchInput");
 let activeSubject = null;
@@ -81,7 +85,9 @@ function showOnly(view) {
 }
 
 function renderSubjects() {
-  subjectGrid.innerHTML = "";
+  
+
+subjectGrid.innerHTML = "";
   [...subjects].sort((a, b) => compareNames(a.name, b.name)).forEach(subject => {
     const card = document.createElement("button");
     card.className = "subject-card";
@@ -119,6 +125,7 @@ function openSubject(subjectId) {
   document.getElementById("typeFilter").value = "all";
   renderSubjectTree(activeSubject, document.getElementById("materialList"));
   showOnly(subjectView);
+  if (!isRestoringHistory) window.history.pushState({ citsApp: true, view: "subject", subjectId }, "", `#subject-${encodeURIComponent(subjectId)}`);
   searchInput.value = "";
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -240,6 +247,7 @@ function countTreeFiles(node) {
 }
 
 function openPdfViewer(material) {
+  currentPdfMaterial = material;
   const previewUrl = material.previewUrl || (material.url ? material.url.replace(/\/view(?:\?.*)?$/, "/preview") : "");
   if (!previewUrl) return;
 
@@ -253,6 +261,7 @@ function openPdfViewer(material) {
   pdfFrame.src = previewUrl;
   resetPdfFullscreen();
   showOnly(pdfViewerView);
+  if (!isRestoringHistory) window.history.pushState({ citsApp: true, view: "pdf", material, previousView: previousView === searchView ? "search" : "subject", query: searchInput.value }, "", "#pdf");
   window.scrollTo({ top: 0, behavior: "instant" });
   // The PDF opens in full-screen automatically. This call is made directly
   // from the user's View PDF click so browsers can honor the full-screen request.
@@ -267,6 +276,7 @@ function resetPdfFullscreen() {
 
 function enterPdfFullscreenOnOpen() {
   const button = document.getElementById("pdfFullscreenButton");
+  pdfViewerView.classList.remove("pdf-controls-visible");
   if (pdfViewerView.requestFullscreen) {
     try {
       const request = pdfViewerView.requestFullscreen();
@@ -319,15 +329,91 @@ document.addEventListener("fullscreenchange", () => {
     button.textContent = active ? "✕ Exit full screen" : "⛶ Full screen";
     button.setAttribute("aria-pressed", String(active));
   }
+  pdfViewerView.classList.toggle("is-fullscreen", active || pdfViewerView.classList.contains("pdf-fullscreen-fallback"));
 });
 
-function closePdfViewer() {
+function closePdfViewer(fromHistory = false) {
+  hideStudyLoader();
   if (document.fullscreenElement === pdfViewerView && document.exitFullscreen) document.exitFullscreen().catch(() => {});
   resetPdfFullscreen();
+  pdfViewerView.classList.remove("is-fullscreen", "pdf-controls-visible");
   document.getElementById("pdfFrame").src = "about:blank";
+  if (!fromHistory && window.history.state && window.history.state.citsApp && window.history.state.view === "pdf") {
+    window.history.back();
+    return;
+  }
   showOnly(previousView || homeView);
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
+
+function restorePortalRoute(state) {
+  isRestoringHistory = true;
+  if (!state || state.view !== "pdf") {
+    hideStudyLoader();
+    if (document.fullscreenElement === pdfViewerView && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    resetPdfFullscreen();
+    pdfViewerView.classList.remove("pdf-fullscreen-fallback", "is-fullscreen", "pdf-controls-visible");
+    document.getElementById("pdfFrame").src = "about:blank";
+  }
+  if (!state || !state.citsApp || state.view === "home") {
+    if (document.fullscreenElement === pdfViewerView && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    resetPdfFullscreen();
+    document.getElementById("pdfFrame").src = "about:blank";
+    activeSubject = null;
+    searchInput.value = "";
+    showOnly(homeView);
+  } else if (state.view === "subject") {
+    if (document.fullscreenElement === pdfViewerView && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    resetPdfFullscreen();
+    document.getElementById("pdfFrame").src = "about:blank";
+    const subject = subjects.find(item => item.id === state.subjectId);
+    if (subject) {
+      activeSubject = subject;
+      document.getElementById("detailIcon").textContent = subject.icon;
+      document.getElementById("detailIcon").style.background = subject.color;
+      document.getElementById("detailTitle").textContent = subject.name;
+      document.getElementById("detailDescription").textContent = subject.description;
+      document.getElementById("typeFilter").value = "all";
+      renderSubjectTree(subject, document.getElementById("materialList"));
+      showOnly(subjectView);
+    } else showOnly(homeView);
+  } else if (state.view === "search") {
+    searchInput.value = state.query || "";
+    runSearch(searchInput.value, false);
+  } else if (state.view === "pdf" && state.material) {
+    previousView = state.previousView === "search" ? searchView : subjectView;
+    currentPdfMaterial = state.material;
+    const material = state.material;
+    const previewUrl = material.previewUrl || (material.url ? material.url.replace(/\/view(?:\?.*)?$/, "/preview") : "");
+    document.getElementById("pdfViewerTitle").textContent = material.title || "Study material PDF";
+    document.getElementById("openPdfInDrive").href = material.url || previewUrl;
+    const restoredFrame = document.getElementById("pdfFrame");
+    showStudyLoader("Restoring your study material...");
+    restoredFrame.onload = hideStudyLoader;
+    studyLoaderTimeout = window.setTimeout(hideStudyLoader, 15000);
+    restoredFrame.src = previewUrl;
+    showOnly(pdfViewerView);
+  }
+  isRestoringHistory = false;
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
+window.addEventListener("popstate", event => restorePortalRoute(event.state));
+
+// Touch users can reveal the small PDF controls with a tap; desktop users can hover.
+let pdfControlsTimer = null;
+pdfViewerView.addEventListener("pointermove", () => {
+  if (!pdfViewerView.classList.contains("is-fullscreen")) return;
+  pdfViewerView.classList.add("pdf-controls-visible");
+  window.clearTimeout(pdfControlsTimer);
+  pdfControlsTimer = window.setTimeout(() => pdfViewerView.classList.remove("pdf-controls-visible"), 2200);
+});
+pdfViewerView.addEventListener("pointerdown", event => {
+  if (!pdfViewerView.classList.contains("is-fullscreen")) return;
+  if (event.target.closest("button, a")) return;
+  pdfViewerView.classList.add("pdf-controls-visible");
+  window.clearTimeout(pdfControlsTimer);
+  pdfControlsTimer = window.setTimeout(() => pdfViewerView.classList.remove("pdf-controls-visible"), 3000);
+});
 
 function loadDriveMaterials() {
   driveLoading = true;
@@ -406,6 +492,7 @@ function loadDriveMaterials() {
 }
 
 function finishDriveLoad(errorMessage) {
+  hideStudyLoader();
   driveLoading = false;
   driveLoadError = errorMessage || "";
   if (activeSubject) {
@@ -416,11 +503,18 @@ function finishDriveLoad(errorMessage) {
   if (searchInput.value.trim()) runSearch(searchInput.value);
 }
 
-function runSearch(query) {
+function runSearch(query, addHistory = true) {
   const term = query.trim().toLowerCase();
   if (!term) {
     showOnly(homeView);
     return;
+  }
+  if (addHistory && !isRestoringHistory) {
+    if (![searchView, emptyView].some(view => !view.classList.contains("hidden"))) {
+      window.history.pushState({ citsApp: true, view: "search", query: query.trim() }, "", "#search");
+    } else if (window.history.state && window.history.state.citsApp && window.history.state.view === "search") {
+      window.history.replaceState({ citsApp: true, view: "search", query: query.trim() }, "", "#search");
+    }
   }
   const results = allMaterials().filter(item =>
     [item.title, item.chapter, item.folderPath, item.type, item.subjectName].some(value => (value || "").toLowerCase().includes(term))
@@ -438,17 +532,23 @@ function escapeHTML(value) {
 }
 function escapeAttribute(value) { return escapeHTML(value); }
 
-document.getElementById("closePdfViewer").addEventListener("click", closePdfViewer);
+document.getElementById("closePdfViewer").addEventListener("click", () => closePdfViewer());
+document.getElementById("exitFullscreenButton").addEventListener("click", async () => {
+  if (document.fullscreenElement === pdfViewerView && document.exitFullscreen) await document.exitFullscreen().catch(() => {});
+  pdfViewerView.classList.remove("pdf-fullscreen-fallback", "is-fullscreen", "pdf-controls-visible");
+  resetPdfFullscreen();
+});
 document.getElementById("pdfFullscreenButton").addEventListener("click", togglePdfFullscreen);
 document.getElementById("backButton").addEventListener("click", () => {
-  activeSubject = null;
-  showOnly(homeView);
+  if (window.history.state && window.history.state.citsApp && window.history.state.view === "subject") window.history.back();
+  else { activeSubject = null; showOnly(homeView); }
 });
 document.getElementById("homeLink").addEventListener("click", event => {
   event.preventDefault();
   searchInput.value = "";
   activeSubject = null;
-  showOnly(homeView);
+  if (window.history.state && window.history.state.citsApp && window.history.state.view !== "home") window.history.back();
+  else showOnly(homeView);
 });
 document.getElementById("typeFilter").addEventListener("change", event => {
   if (!activeSubject) return;
@@ -487,11 +587,13 @@ document.addEventListener("keydown", event => {
 searchInput.addEventListener("input", event => runSearch(event.target.value));
 document.getElementById("clearSearch").addEventListener("click", () => {
   searchInput.value = "";
-  showOnly(homeView);
+  if (window.history.state && window.history.state.citsApp && window.history.state.view === "search") window.history.back();
+  else showOnly(homeView);
 });
 document.getElementById("emptyClear").addEventListener("click", () => {
   searchInput.value = "";
-  showOnly(homeView);
+  if (window.history.state && window.history.state.citsApp && window.history.state.view === "search") window.history.back();
+  else showOnly(homeView);
 });
 
 const themeToggle = document.getElementById("themeToggle");
@@ -512,7 +614,35 @@ themeToggle.addEventListener("click", () => {
   try { localStorage.setItem("cits-theme", next); } catch (_) {}
 });
 
+// Progressive Web App installation (Chrome/Edge/Android; iOS uses Share > Add to Home Screen).
+const installAppButton = document.getElementById("installAppButton");
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  installPromptEvent = event;
+  installAppButton.hidden = false;
+});
+window.addEventListener("appinstalled", () => {
+  installPromptEvent = null;
+  installAppButton.hidden = true;
+});
+installAppButton.addEventListener("click", async () => {
+  if (installPromptEvent) {
+    installPromptEvent.prompt();
+    await installPromptEvent.userChoice;
+    installPromptEvent = null;
+    installAppButton.hidden = true;
+  } else {
+    alert("To install CITS Learning Hub:\n\nAndroid / Chrome: Open the browser menu (⋮) and choose ‘Install app’ or ‘Add to Home screen’.\n\niPhone / iPad: Tap Share in Safari, then choose ‘Add to Home Screen’.\n\nIf the option is missing, open the website in Chrome or Safari over HTTPS.");
+  }
+});
+if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) installAppButton.hidden = true;
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(error => console.warn("PWA service worker registration failed:", error)));
+}
+
+
 subjectGrid.innerHTML = '<div class="empty-state"><div class="empty-icon">📂</div><h2>Loading subjects</h2><p>Discovering folders in Google Drive...</p></div>';
 showOnly(homeView);
 renderBookmarks();
+showStudyLoader("Connecting to Google Drive and loading your study materials...");
 loadDriveMaterials();
