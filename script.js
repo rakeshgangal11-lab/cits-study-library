@@ -10,7 +10,6 @@ const homeView = document.getElementById("homeView");
 const subjectView = document.getElementById("subjectView");
 const searchView = document.getElementById("searchView");
 const emptyView = document.getElementById("emptyView");
-const pdfViewerView = document.getElementById("pdfViewerView");
 const howToUse = document.querySelector(".how-to-use");
 let studyLoaderTimeout = null;
 function showStudyLoader(message) {
@@ -24,8 +23,6 @@ function hideStudyLoader() {
   if (loader) loader.classList.remove("is-visible");
   if (studyLoaderTimeout) { window.clearTimeout(studyLoaderTimeout); studyLoaderTimeout = null; }
 }
-let previousView = homeView;
-let currentPdfMaterial = null;
 let installPromptEvent = null;
 let isRestoringHistory = false;
 window.history.replaceState({ citsApp: true, view: "home" }, "", window.location.href);
@@ -78,7 +75,7 @@ function renderHomeSections() {
 }
 
 function showOnly(view) {
-  [homeView, subjectView, searchView, emptyView, pdfViewerView].forEach(section => section.classList.add("hidden"));
+  [homeView, subjectView, searchView, emptyView].forEach(section => section.classList.add("hidden"));
   view.classList.remove("hidden");
   // The Hindi quick guide belongs only to the homepage.
   if (howToUse) howToUse.classList.toggle("hidden", view !== homeView);
@@ -155,12 +152,9 @@ function renderMaterials(materials, target) {
       </div>
       <button class="bookmark-button ${isBookmarked(material) ? "is-saved" : ""}" type="button" data-bookmark-key="${escapeAttribute(materialKey(material))}" aria-label="${isBookmarked(material) ? "Remove bookmark" : "Save bookmark"}" title="${isBookmarked(material) ? "Remove bookmark" : "Save bookmark"}">${isBookmarked(material) ? "★" : "☆"}</button>
       ${hasLink
-        ? `<button class="open-button preview-button" type="button">View PDF</button>`
+        ? `<a class="open-button preview-button" href="${escapeAttribute(material.url)}" target="_blank" rel="noopener noreferrer" title="Open this file directly in Google Drive">View PDF ↗</a>`
         : `<span class="open-button disabled" aria-label="Link not added">Coming soon</span>`}`;
     row.querySelector(".bookmark-button").addEventListener("click", () => toggleBookmark(material));
-    if (hasLink) {
-      row.querySelector(".preview-button").addEventListener("click", () => openPdfViewer(material));
-    }
     target.appendChild(row);
   });
 }
@@ -246,126 +240,13 @@ function countTreeFiles(node) {
   return total;
 }
 
-function openPdfViewer(material) {
-  currentPdfMaterial = material;
-  const previewUrl = material.previewUrl || (material.url ? material.url.replace(/\/view(?:\?.*)?$/, "/preview") : "");
-  if (!previewUrl) return;
-
-  previousView = subjectView.classList.contains("hidden") ? searchView : subjectView;
-  document.getElementById("pdfViewerTitle").textContent = material.title || "Study material PDF";
-  document.getElementById("openPdfInDrive").href = material.url || previewUrl;
-  const pdfFrame = document.getElementById("pdfFrame");
-  showStudyLoader("Opening your study material...");
-  pdfFrame.onload = hideStudyLoader;
-  studyLoaderTimeout = window.setTimeout(hideStudyLoader, 15000);
-  pdfFrame.src = previewUrl;
-  resetPdfFullscreen();
-  showOnly(pdfViewerView);
-  if (!isRestoringHistory) window.history.pushState({ citsApp: true, view: "pdf", material, previousView: previousView === searchView ? "search" : "subject", query: searchInput.value }, "", "#pdf");
-  window.scrollTo({ top: 0, behavior: "instant" });
-  // The PDF opens in full-screen automatically. This call is made directly
-  // from the user's View PDF click so browsers can honor the full-screen request.
-  enterPdfFullscreenOnOpen();
-}
-
-function resetPdfFullscreen() {
-  pdfViewerView.classList.remove("pdf-fullscreen-fallback");
-  const button = document.getElementById("pdfFullscreenButton");
-  if (button) { button.textContent = "⛶ Full screen"; button.setAttribute("aria-pressed", "false"); }
-}
-
-function enterPdfFullscreenOnOpen() {
-  const button = document.getElementById("pdfFullscreenButton");
-  pdfViewerView.classList.remove("pdf-controls-visible");
-  if (pdfViewerView.requestFullscreen) {
-    try {
-      const request = pdfViewerView.requestFullscreen();
-      if (request && typeof request.catch === "function") {
-        request.catch(() => {
-          // iOS and some embedded browsers block element full-screen; use a
-          // fixed viewport layout instead, which still fills the device screen.
-          pdfViewerView.classList.add("pdf-fullscreen-fallback");
-          if (button) { button.textContent = "✕ Exit full screen"; button.setAttribute("aria-pressed", "true"); }
-        });
-      }
-    } catch (error) {
-      pdfViewerView.classList.add("pdf-fullscreen-fallback");
-      if (button) { button.textContent = "✕ Exit full screen"; button.setAttribute("aria-pressed", "true"); }
-    }
-  } else {
-    pdfViewerView.classList.add("pdf-fullscreen-fallback");
-    if (button) { button.textContent = "✕ Exit full screen"; button.setAttribute("aria-pressed", "true"); }
-  }
-}
-
-async function togglePdfFullscreen() {
-  const button = document.getElementById("pdfFullscreenButton");
-  try {
-    if (document.fullscreenElement === pdfViewerView) {
-      await document.exitFullscreen();
-      return;
-    }
-    if (pdfViewerView.requestFullscreen) {
-      await pdfViewerView.requestFullscreen();
-    } else {
-      // Fallback for mobile browsers that do not support the Fullscreen API.
-      pdfViewerView.classList.toggle("pdf-fullscreen-fallback");
-      const active = pdfViewerView.classList.contains("pdf-fullscreen-fallback");
-      button.textContent = active ? "✕ Exit full screen" : "⛶ Full screen";
-      button.setAttribute("aria-pressed", String(active));
-    }
-  } catch (error) {
-    // If native full screen is blocked, use the responsive fixed-position fallback.
-    pdfViewerView.classList.add("pdf-fullscreen-fallback");
-    button.textContent = "✕ Exit full screen";
-    button.setAttribute("aria-pressed", "true");
-  }
-}
-
-document.addEventListener("fullscreenchange", () => {
-  const active = document.fullscreenElement === pdfViewerView;
-  const button = document.getElementById("pdfFullscreenButton");
-  if (button) {
-    button.textContent = active ? "✕ Exit full screen" : "⛶ Full screen";
-    button.setAttribute("aria-pressed", String(active));
-  }
-  pdfViewerView.classList.toggle("is-fullscreen", active || pdfViewerView.classList.contains("pdf-fullscreen-fallback"));
-});
-
-function closePdfViewer(fromHistory = false) {
-  hideStudyLoader();
-  if (document.fullscreenElement === pdfViewerView && document.exitFullscreen) document.exitFullscreen().catch(() => {});
-  resetPdfFullscreen();
-  pdfViewerView.classList.remove("is-fullscreen", "pdf-controls-visible");
-  document.getElementById("pdfFrame").src = "about:blank";
-  if (!fromHistory && window.history.state && window.history.state.citsApp && window.history.state.view === "pdf") {
-    window.history.back();
-    return;
-  }
-  showOnly(previousView || homeView);
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-
 function restorePortalRoute(state) {
   isRestoringHistory = true;
-  if (!state || state.view !== "pdf") {
-    hideStudyLoader();
-    if (document.fullscreenElement === pdfViewerView && document.exitFullscreen) document.exitFullscreen().catch(() => {});
-    resetPdfFullscreen();
-    pdfViewerView.classList.remove("pdf-fullscreen-fallback", "is-fullscreen", "pdf-controls-visible");
-    document.getElementById("pdfFrame").src = "about:blank";
-  }
   if (!state || !state.citsApp || state.view === "home") {
-    if (document.fullscreenElement === pdfViewerView && document.exitFullscreen) document.exitFullscreen().catch(() => {});
-    resetPdfFullscreen();
-    document.getElementById("pdfFrame").src = "about:blank";
     activeSubject = null;
     searchInput.value = "";
     showOnly(homeView);
   } else if (state.view === "subject") {
-    if (document.fullscreenElement === pdfViewerView && document.exitFullscreen) document.exitFullscreen().catch(() => {});
-    resetPdfFullscreen();
-    document.getElementById("pdfFrame").src = "about:blank";
     const subject = subjects.find(item => item.id === state.subjectId);
     if (subject) {
       activeSubject = subject;
@@ -376,44 +257,21 @@ function restorePortalRoute(state) {
       document.getElementById("typeFilter").value = "all";
       renderSubjectTree(subject, document.getElementById("materialList"));
       showOnly(subjectView);
-    } else showOnly(homeView);
+    } else {
+      activeSubject = null;
+      showOnly(homeView);
+    }
   } else if (state.view === "search") {
     searchInput.value = state.query || "";
     runSearch(searchInput.value, false);
-  } else if (state.view === "pdf" && state.material) {
-    previousView = state.previousView === "search" ? searchView : subjectView;
-    currentPdfMaterial = state.material;
-    const material = state.material;
-    const previewUrl = material.previewUrl || (material.url ? material.url.replace(/\/view(?:\?.*)?$/, "/preview") : "");
-    document.getElementById("pdfViewerTitle").textContent = material.title || "Study material PDF";
-    document.getElementById("openPdfInDrive").href = material.url || previewUrl;
-    const restoredFrame = document.getElementById("pdfFrame");
-    showStudyLoader("Restoring your study material...");
-    restoredFrame.onload = hideStudyLoader;
-    studyLoaderTimeout = window.setTimeout(hideStudyLoader, 15000);
-    restoredFrame.src = previewUrl;
-    showOnly(pdfViewerView);
+  } else {
+    activeSubject = null;
+    showOnly(homeView);
   }
   isRestoringHistory = false;
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 window.addEventListener("popstate", event => restorePortalRoute(event.state));
-
-// Touch users can reveal the small PDF controls with a tap; desktop users can hover.
-let pdfControlsTimer = null;
-pdfViewerView.addEventListener("pointermove", () => {
-  if (!pdfViewerView.classList.contains("is-fullscreen")) return;
-  pdfViewerView.classList.add("pdf-controls-visible");
-  window.clearTimeout(pdfControlsTimer);
-  pdfControlsTimer = window.setTimeout(() => pdfViewerView.classList.remove("pdf-controls-visible"), 2200);
-});
-pdfViewerView.addEventListener("pointerdown", event => {
-  if (!pdfViewerView.classList.contains("is-fullscreen")) return;
-  if (event.target.closest("button, a")) return;
-  pdfViewerView.classList.add("pdf-controls-visible");
-  window.clearTimeout(pdfControlsTimer);
-  pdfControlsTimer = window.setTimeout(() => pdfViewerView.classList.remove("pdf-controls-visible"), 3000);
-});
 
 function loadDriveMaterials() {
   driveLoading = true;
@@ -470,7 +328,6 @@ function loadDriveMaterials() {
         folderPath: file.folderPath || "",
         type: file.materialType || "Other",
         url: file.viewUrl || "",
-        previewUrl: file.previewUrl || "",
         modifiedTime: file.modifiedTime || ""
       });
     });
@@ -532,13 +389,6 @@ function escapeHTML(value) {
 }
 function escapeAttribute(value) { return escapeHTML(value); }
 
-document.getElementById("closePdfViewer").addEventListener("click", () => closePdfViewer());
-document.getElementById("exitFullscreenButton").addEventListener("click", async () => {
-  if (document.fullscreenElement === pdfViewerView && document.exitFullscreen) await document.exitFullscreen().catch(() => {});
-  pdfViewerView.classList.remove("pdf-fullscreen-fallback", "is-fullscreen", "pdf-controls-visible");
-  resetPdfFullscreen();
-});
-document.getElementById("pdfFullscreenButton").addEventListener("click", togglePdfFullscreen);
 document.getElementById("backButton").addEventListener("click", () => {
   if (window.history.state && window.history.state.citsApp && window.history.state.view === "subject") window.history.back();
   else { activeSubject = null; showOnly(homeView); }
