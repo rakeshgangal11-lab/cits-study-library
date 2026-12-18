@@ -8,16 +8,51 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="loading-screen is-visible" id="siteLoading" role="status" aria-live="polite" aria-label="Loading study materials">
-    <div class="cute-loader" aria-hidden="true">
-      <span class="loader-star star-one">✦</span>
-      <span class="loader-star star-two">✧</span>
-      <span class="loader-star star-three">✦</span>
-      <div class="bouncing-dots"><i></i><i></i><i></i></div>
+
+  <div id="studyLoader" class="study-loader" role="status" aria-live="polite" aria-label="Loading study materials">
+    <div class="study-loader-card">
+      <div class="study-scene" aria-hidden="true">
+        <span class="study-star star-one">✦</span><span class="study-star star-two">✧</span>
+        <span class="study-plant">✿</span>
+        <svg class="study-student" viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="150" cy="202" rx="112" ry="9" fill="#e7edf5"/>
+          <!-- chair -->
+          <path d="M91 105h-18v76h18" fill="none" stroke="#9bb1ca" stroke-width="8" stroke-linecap="round"/>
+          <!-- hair behind head -->
+          <path d="M108 53c0-31 21-46 47-46 34 0 53 24 48 56l-8 42h-79z" fill="#35445c"/>
+          <!-- face -->
+          <ellipse cx="153" cy="64" rx="39" ry="43" fill="#f4c7a8"/>
+          <path d="M114 57c-1-29 17-49 43-49 25 0 42 17 43 43-12-5-21-15-26-25-13 16-34 24-60 25z" fill="#35445c"/>
+          <path d="M125 66q6-5 12 0M166 66q6-5 12 0" fill="none" stroke="#4b3d3b" stroke-width="3" stroke-linecap="round"/>
+          <path d="M147 82q7 7 14 0" fill="none" stroke="#bd756d" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="137" cy="75" r="3" fill="#4b3d3b"/><circle cx="174" cy="75" r="3" fill="#4b3d3b"/>
+          <!-- neck and shirt -->
+          <path d="M140 101h27v18h-27z" fill="#e9aa8d"/>
+          <path d="M111 122q41-27 82 0l16 61H96z" fill="#6c91c4"/>
+          <path d="m139 116 14 18 14-18" fill="#fff"/>
+          <!-- arm writing -->
+          <path d="M112 132q-23 14-19 38l35 10 10-13-23-11 19-11" fill="#f4c7a8" stroke="#e9b394" stroke-width="2"/>
+          <path d="M180 133q23 7 30 28l-26 16-10-12 15-12-20-6" fill="#f4c7a8" stroke="#e9b394" stroke-width="2"/>
+          <!-- desk -->
+          <path d="M48 169h205l-13 12H60z" fill="#d9a879"/>
+          <path d="M70 181v24m164-24v24" stroke="#b9875c" stroke-width="7" stroke-linecap="round"/>
+          <!-- open book -->
+          <path d="M113 161q20-11 39 1v28q-19-12-39-1z" fill="#fff" stroke="#8aa5c5" stroke-width="2"/>
+          <path d="M152 162q20-12 39-1v28q-19-11-39 1z" fill="#f7fbff" stroke="#8aa5c5" stroke-width="2"/>
+          <path d="M152 162v28" stroke="#8aa5c5" stroke-width="2"/>
+          <path d="M121 169q12-5 23 0m-23 7q12-5 23 0m17-7q12-5 23 0m-23 7q12-5 23 0" stroke="#c2d2e5" stroke-width="2" stroke-linecap="round"/>
+          <!-- pencil -->
+          <path d="m202 158 23-20" stroke="#e6b84f" stroke-width="5" stroke-linecap="round"/>
+          <path d="m222 141 5-5-1 8" fill="#d58c69"/>
+        </svg>
+        <div class="study-book-page"></div>
+      </div>
+      <div class="study-loader-title">A little learning moment...</div>
+      <p id="studyLoaderMessage">Getting your study materials ready</p>
+      <div class="study-progress"><span></span></div>
     </div>
-    <strong>Loading your study materials</strong>
-    <span class="loading-caption">Just a moment, we're getting things ready…</span>
   </div>
+
   <header class="topbar">
     <a class="brand" href="#" id="homeLink" aria-label="CITS Learning Hub home">
       <span class="brand-mark">C</span>
@@ -130,16 +165,6 @@
         <a id="openPdfInDrive" class="drive-library-button" href="#" target="_blank" rel="noopener noreferrer">Open in Drive ↗</a>
       </div>
       <div class="pdf-frame-wrap">
-        <div class="pdf-loading loading-screen is-visible" id="pdfLoading" role="status" aria-live="polite">
-          <div class="cute-loader" aria-hidden="true">
-            <span class="loader-star star-one">✦</span>
-            <span class="loader-star star-two">✧</span>
-            <span class="loader-star star-three">✦</span>
-            <div class="bouncing-dots"><i></i><i></i><i></i></div>
-          </div>
-          <strong>Opening your PDF</strong>
-          <span class="loading-caption">Preparing your study material…</span>
-        </div>
         <iframe id="pdfFrame" title="Study material PDF preview" src="about:blank" loading="lazy" allow="autoplay" referrerpolicy="no-referrer"></iframe>
       </div>
       <p class="pdf-viewer-help">If the preview does not load, use “Open in Drive”. The file must be shared with students as a viewer.</p>

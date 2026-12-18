@@ -12,6 +12,18 @@ const searchView = document.getElementById("searchView");
 const emptyView = document.getElementById("emptyView");
 const pdfViewerView = document.getElementById("pdfViewerView");
 const howToUse = document.querySelector(".how-to-use");
+let studyLoaderTimeout = null;
+function showStudyLoader(message) {
+  const loader = document.getElementById("studyLoader");
+  const label = document.getElementById("studyLoaderMessage");
+  if (label && message) label.textContent = message;
+  if (loader) loader.classList.add("is-visible");
+}
+function hideStudyLoader() {
+  const loader = document.getElementById("studyLoader");
+  if (loader) loader.classList.remove("is-visible");
+  if (studyLoaderTimeout) { window.clearTimeout(studyLoaderTimeout); studyLoaderTimeout = null; }
+}
 let previousView = homeView;
 const subjectGrid = document.getElementById("subjectGrid");
 const searchInput = document.getElementById("searchInput");
@@ -191,11 +203,13 @@ function renderSubjectTree(subject, target) {
     const heading = document.createElement("button");
     heading.type = "button";
     heading.className = "drive-folder-heading";
-    heading.setAttribute("aria-expanded", "true");
+    // Keep every folder closed until the user chooses to open it.
+    heading.setAttribute("aria-expanded", "false");
     const count = countTreeFiles(node);
-    heading.innerHTML = `<span class="folder-leading">${folderIconFor(node.name)}</span><span class="folder-name">${escapeHTML(node.name)}</span><span class="folder-count">${count} PDF${count === 1 ? "" : "s"}</span><span class="folder-chevron">⌄</span>`;
+    heading.innerHTML = `<span class="folder-leading">${folderIconFor(node.name)}</span><span class="folder-name">${escapeHTML(node.name)}</span><span class="folder-count">${count} PDF${count === 1 ? "" : "s"}</span><span class="folder-chevron">›</span>`;
     const content = document.createElement("div");
     content.className = "drive-folder-content";
+    content.hidden = true;
     heading.addEventListener("click", () => {
       const folderIcon = heading.querySelector(".folder-leading");
       folderIcon.classList.remove("icon-pop"); void folderIcon.offsetWidth; folderIcon.classList.add("icon-pop");
@@ -232,10 +246,10 @@ function openPdfViewer(material) {
   previousView = subjectView.classList.contains("hidden") ? searchView : subjectView;
   document.getElementById("pdfViewerTitle").textContent = material.title || "Study material PDF";
   document.getElementById("openPdfInDrive").href = material.url || previewUrl;
-  const pdfLoading = document.getElementById("pdfLoading");
-  pdfLoading.classList.add("is-visible");
   const pdfFrame = document.getElementById("pdfFrame");
-  pdfFrame.onload = () => pdfLoading.classList.remove("is-visible");
+  showStudyLoader("Opening your study material...");
+  pdfFrame.onload = hideStudyLoader;
+  studyLoaderTimeout = window.setTimeout(hideStudyLoader, 15000);
   pdfFrame.src = previewUrl;
   resetPdfFullscreen();
   showOnly(pdfViewerView);
@@ -310,8 +324,6 @@ document.addEventListener("fullscreenchange", () => {
 function closePdfViewer() {
   if (document.fullscreenElement === pdfViewerView && document.exitFullscreen) document.exitFullscreen().catch(() => {});
   resetPdfFullscreen();
-  document.getElementById("pdfLoading").classList.remove("is-visible");
-  document.getElementById("pdfFrame").onload = null;
   document.getElementById("pdfFrame").src = "about:blank";
   showOnly(previousView || homeView);
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -396,7 +408,6 @@ function loadDriveMaterials() {
 function finishDriveLoad(errorMessage) {
   driveLoading = false;
   driveLoadError = errorMessage || "";
-  document.getElementById("siteLoading").classList.remove("is-visible");
   if (activeSubject) {
     const type = document.getElementById("typeFilter").value;
     const list = type === "all" ? activeSubject.materials : activeSubject.materials.filter(item => item.type === type);

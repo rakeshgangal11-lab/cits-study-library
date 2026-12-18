@@ -58,3 +58,11 @@ DEFAULT THEME AND ALPHABETICAL ORGANIZATION
 - A visitor can switch to Dark mode; the selected preference is remembered in that browser.
 - Subjects, folders, PDFs within each folder, bookmarks, and search results are arranged alphabetically (A-Z). Numeric names use natural order (for example, File 2 before File 10).
 - Recently Uploaded remains ordered by upload/modification date, newest first.
+
+
+PART E: STUDYING-STUDENT LOADING ANIMATION
+-------------------------------------------
+- A cute animated student reading at a desk appears while the portal connects to Google Drive.
+- The same animation appears while a PDF preview is opening, then disappears when the preview loads.
+- The illustration and motion are built into HTML/CSS; no external image or animation library is required.
+- The animation respects the device's reduced-motion accessibility setting.
