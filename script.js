@@ -20,6 +20,9 @@ let driveLoadError = "";
 let driveLoading = true;
 let driveFolders = [];
 const BOOKMARK_STORAGE_KEY = "cits-study-bookmarks-v1";
+// Natural alphabetical order: A-Z, case-insensitive, with numbers in human order.
+const nameCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+function compareNames(a, b) { return nameCollator.compare(String(a || ""), String(b || "")); }
 let bookmarks = loadBookmarks();
 function loadBookmarks() {
   try { const saved = JSON.parse(localStorage.getItem(BOOKMARK_STORAGE_KEY) || "[]"); return Array.isArray(saved) ? saved : []; } catch (_) { return []; }
@@ -39,7 +42,7 @@ function toggleBookmark(material) {
   });
 }
 function renderBookmarks() {
-  const list = bookmarks.map(item => item.material);
+  const list = bookmarks.map(item => item.material).sort((a, b) => compareNames(a.title, b.title));
   document.getElementById("bookmarkCount").textContent = String(list.length);
   const target = document.getElementById("bookmarkMaterials");
   if (!list.length) { target.innerHTML = '<div class="bookmark-empty">☆ <span>No bookmarks yet. Tap the star beside any PDF to save it here.</span></div>'; return; }
@@ -67,7 +70,7 @@ function showOnly(view) {
 
 function renderSubjects() {
   subjectGrid.innerHTML = "";
-  subjects.forEach(subject => {
+  [...subjects].sort((a, b) => compareNames(a.name, b.name)).forEach(subject => {
     const card = document.createElement("button");
     card.className = "subject-card";
     card.type = "button";
@@ -202,8 +205,8 @@ function renderSubjectTree(subject, target) {
       heading.querySelector(".folder-chevron").textContent = isOpen ? "›" : "⌄";
     });
     wrapper.append(heading, content);
-    node.folders.forEach(child => content.appendChild(renderNode(child, depth + 1)));
-    node.files.forEach(material => {
+    [...node.folders.values()].sort((a, b) => compareNames(a.name, b.name)).forEach(child => content.appendChild(renderNode(child, depth + 1)));
+    [...node.files].sort((a, b) => compareNames(a.title, b.title)).forEach(material => {
       const fileHolder = document.createElement("div");
       fileHolder.className = "drive-folder-file";
       renderMaterials([material], fileHolder);
@@ -232,13 +235,39 @@ function openPdfViewer(material) {
   document.getElementById("pdfFrame").src = previewUrl;
   resetPdfFullscreen();
   showOnly(pdfViewerView);
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({ top: 0, behavior: "instant" });
+  // The PDF opens in full-screen automatically. This call is made directly
+  // from the user's View PDF click so browsers can honor the full-screen request.
+  enterPdfFullscreenOnOpen();
 }
 
 function resetPdfFullscreen() {
   pdfViewerView.classList.remove("pdf-fullscreen-fallback");
   const button = document.getElementById("pdfFullscreenButton");
   if (button) { button.textContent = "⛶ Full screen"; button.setAttribute("aria-pressed", "false"); }
+}
+
+function enterPdfFullscreenOnOpen() {
+  const button = document.getElementById("pdfFullscreenButton");
+  if (pdfViewerView.requestFullscreen) {
+    try {
+      const request = pdfViewerView.requestFullscreen();
+      if (request && typeof request.catch === "function") {
+        request.catch(() => {
+          // iOS and some embedded browsers block element full-screen; use a
+          // fixed viewport layout instead, which still fills the device screen.
+          pdfViewerView.classList.add("pdf-fullscreen-fallback");
+          if (button) { button.textContent = "✕ Exit full screen"; button.setAttribute("aria-pressed", "true"); }
+        });
+      }
+    } catch (error) {
+      pdfViewerView.classList.add("pdf-fullscreen-fallback");
+      if (button) { button.textContent = "✕ Exit full screen"; button.setAttribute("aria-pressed", "true"); }
+    }
+  } else {
+    pdfViewerView.classList.add("pdf-fullscreen-fallback");
+    if (button) { button.textContent = "✕ Exit full screen"; button.setAttribute("aria-pressed", "true"); }
+  }
 }
 
 async function togglePdfFullscreen() {
@@ -342,7 +371,8 @@ function loadDriveMaterials() {
       });
     });
 
-    subjects.forEach(subject => subject.materials.sort((a, b) => a.title.localeCompare(b.title)));
+    subjects.sort((a, b) => compareNames(a.name, b.name));
+    subjects.forEach(subject => subject.materials.sort((a, b) => compareNames(a.title, b.title)));
     renderSubjects();
     renderHomeSections();
     renderBookmarks();
@@ -376,7 +406,7 @@ function runSearch(query) {
   }
   const results = allMaterials().filter(item =>
     [item.title, item.chapter, item.folderPath, item.type, item.subjectName].some(value => (value || "").toLowerCase().includes(term))
-  );
+  ).sort((a, b) => compareNames(a.title, b.title) || compareNames(a.subjectName, b.subjectName));
   document.getElementById("resultsSummary").textContent = `${results.length} result${results.length === 1 ? "" : "s"} for “${query.trim()}”`;
   renderMaterials(results, document.getElementById("searchResults"));
   if (results.length) showOnly(searchView);
@@ -454,8 +484,9 @@ function applyTheme(theme) {
   themeToggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
   themeToggle.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
 }
-let savedTheme = "dark";
-try { savedTheme = localStorage.getItem("cits-theme") || "dark"; } catch (_) {}
+let savedTheme = "light";
+try { savedTheme = localStorage.getItem("cits-theme") || "light"; } catch (_) {}
+if (savedTheme !== "light" && savedTheme !== "dark") savedTheme = "light";
 applyTheme(savedTheme);
 themeToggle.addEventListener("click", () => {
   const next = document.body.dataset.theme === "dark" ? "light" : "dark";

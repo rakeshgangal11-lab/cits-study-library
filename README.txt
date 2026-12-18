@@ -44,3 +44,17 @@ LATEST WEBSITE FEATURES
 THEME UPDATE - CYBER BLACK
 Default theme: Cyber Black (deep black/charcoal with bright cyan #00F5D4).
 Students can switch between dark and light mode using the header toggle. Their choice is saved in their browser. Smooth animations respect the device reduced-motion accessibility setting.
+
+
+THEME UPDATE
+- Default appearance: Minimal White & Navy (light mode).
+- Use the header theme button to switch between light and dark navy modes.
+- Your selected theme is remembered in this browser.
+- Existing search, Google Drive listing, bookmarks, nested folders, homepage-only Hindi guide, and PDF viewer are retained.
+
+
+DEFAULT THEME AND ALPHABETICAL ORGANIZATION
+- First-time visitors see Light mode (Minimal White & Navy) by default.
+- A visitor can switch to Dark mode; the selected preference is remembered in that browser.
+- Subjects, folders, PDFs within each folder, bookmarks, and search results are arranged alphabetically (A-Z). Numeric names use natural order (for example, File 2 before File 10).
+- Recently Uploaded remains ordered by upload/modification date, newest first.

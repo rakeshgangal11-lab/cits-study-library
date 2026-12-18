@@ -15,21 +15,11 @@
     </a>
     <div class="top-actions">
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark mode" title="Toggle dark mode">🌙 <span>Dark mode</span></button>
-      <div class="creator-credit header-credit" aria-label="Website created and maintained by Rakesh Gangal">
-        <img src="assets/rakesh-gangal.webp" alt="Rakesh Gangal" fetchpriority="high">
-        <span><small>Website created &amp; maintained by</small><strong>Rakesh Gangal</strong></span>
-      </div>
     </div>
   </header>
 
   <main class="container">
-    <section class="drive-library-row">
-      <div>
-        <strong>Browse the complete Google Drive library</strong>
-        <p>Open the original CITS_STUDY_MATERIAL folder.</p>
-      </div>
-      <a class="drive-library-button" href="https://drive.google.com/drive/folders/1qJBsky4U1AgVtTb3lX9u-hj7nARndTnI?usp=sharing" target="_blank" rel="noopener noreferrer">Open Drive ↗</a>
-    </section>
+
 
     <section class="toolbar" aria-label="Search study materials">
       <div class="search-wrap" id="searchWrap">
@@ -46,19 +36,22 @@
     </section>
 
     <section class="how-to-use" aria-labelledby="howToUseTitle">
-      <div class="how-to-use-heading">
-        <p class="eyebrow">STUDENT QUICK GUIDE</p>
-        <h2 id="howToUseTitle">वेबसाइट का उपयोग कैसे करें?</h2>
-        <p>अपना स्टडी मटेरियल आसानी से खोजने और पढ़ने के लिए नीचे दिए गए चरणों का पालन करें।</p>
-      </div>
-      <ol class="how-to-use-list">
-        <li><span class="guide-number">1</span><div><strong>अपना विषय चुनें</strong><p>Study Subjects में से अपना विषय चुनें, जैसे Trade Theory या Trade Practical।</p></div></li>
-        <li><span class="guide-number">2</span><div><strong>फोल्डर खोलें</strong><p>मुख्य फोल्डर पर क्लिक करें। फिर अपनी जरूरत के अनुसार सब-फोल्डर खोलते जाएँ।</p></div></li>
-        <li><span class="guide-number">3</span><div><strong>PDF पढ़ें</strong><p>जिस PDF को पढ़ना है, उसे खोलें। Full Screen बटन दबाकर मोबाइल या कंप्यूटर की स्क्रीन पर बड़ा करके पढ़ें।</p></div></li>
-        <li><span class="guide-number">4</span><div><strong>जरूरी फाइल सेव करें</strong><p>Bookmark बटन दबाकर जरूरी PDF को My Bookmarks में सेव करें। यह सेविंग इसी डिवाइस के ब्राउज़र में रहती है।</p></div></li>
-        <li><span class="guide-number">5</span><div><strong>सर्च और नई फाइलें देखें</strong><p>ऊपर दिए गए Search बॉक्स से विषय, फोल्डर या फाइल खोजें। नई अपलोड की गई फाइलें होम पेज के Recently Uploaded भाग में मिलेंगी।</p></div></li>
-      </ol>
-      <p class="guide-note">ध्यान दें: PDF न खुले तो “Open in Drive” चुनें। इंटरनेट कनेक्शन चालू रखें।</p>
+      <details class="simple-disclosure guide-disclosure">
+        <summary>
+          <span><strong id="howToUseTitle">वेबसाइट का उपयोग कैसे करें?</strong><small>हिंदी में उपयोग करने के निर्देश</small></span>
+          <span class="disclosure-mark" aria-hidden="true">＋</span>
+        </summary>
+        <div class="guide-content">
+          <ol class="how-to-use-list">
+            <li><span class="guide-number">1</span><div><strong>अपना विषय चुनें</strong><p>Study Subjects में से अपना विषय चुनें, जैसे Trade Theory या Trade Practical।</p></div></li>
+            <li><span class="guide-number">2</span><div><strong>फोल्डर खोलें</strong><p>मुख्य फोल्डर पर क्लिक करें। फिर अपनी जरूरत के अनुसार सब-फोल्डर खोलते जाएँ।</p></div></li>
+            <li><span class="guide-number">3</span><div><strong>PDF पढ़ें</strong><p>जिस PDF को पढ़ना है, उसे खोलें। यह उपलब्ध स्क्रीन में बड़ा होकर खुलेगा।</p></div></li>
+            <li><span class="guide-number">4</span><div><strong>जरूरी फाइल सेव करें</strong><p>Bookmark बटन दबाकर जरूरी PDF को My Bookmarks में सेव करें। यह सेविंग इसी डिवाइस के ब्राउज़र में रहती है।</p></div></li>
+            <li><span class="guide-number">5</span><div><strong>सर्च और नई फाइलें देखें</strong><p>ऊपर दिए गए Search से विषय, फोल्डर या फाइल खोजें। नई फाइलें Recently Uploaded में मिलेंगी।</p></div></li>
+          </ol>
+          <p class="guide-note">ध्यान दें: PDF न खुले तो “Open in Drive” चुनें। इंटरनेट कनेक्शन चालू रखें।</p>
+        </div>
+      </details>
     </section>
 
     <section id="homeView">
@@ -67,19 +60,15 @@
         <span class="section-note" id="subjectCount">4 subjects</span>
       </div>
       <div class="subject-grid" id="subjectGrid"></div>
-      <section class="help-strip">
-        <div class="help-icon">i</div>
-        <div><strong>Can't find a file?</strong><p>Try searching with the chapter name or material type, such as “Information Sheet” or “Job Sheet”.</p></div>
-      </section>
-    <section class="bookmark-section" id="bookmarkSection">
-      <div class="section-heading"><div><p class="eyebrow">YOUR SAVED RESOURCES</p><h2>My Bookmarks <span class="bookmark-count" id="bookmarkCount">0</span></h2></div><span class="section-note">Saved on this device</span></div>
-      <div id="bookmarkMaterials" class="material-list compact-list"></div>
-    </section>
+    <details class="home-disclosure">
+      <summary><span>My Bookmarks <span class="bookmark-count" id="bookmarkCount">0</span></span><span class="disclosure-mark" aria-hidden="true">＋</span></summary>
+      <div id="bookmarkMaterials" class="material-list compact-list disclosure-content"></div>
+    </details>
 
-    <section class="recent-section" id="recentSection">
-      <div class="section-heading"><div><p class="eyebrow">LATEST STUDY FILES</p><h2>Recently uploaded</h2></div><span class="section-note">Latest additions from Drive</span></div>
-      <div id="recentMaterials" class="material-list compact-list"></div>
-    </section>
+    <details class="home-disclosure">
+      <summary><span>Recently uploaded</span><span class="disclosure-mark" aria-hidden="true">＋</span></summary>
+      <div id="recentMaterials" class="material-list compact-list disclosure-content"></div>
+    </details>
 
     </section>
 
@@ -143,12 +132,7 @@
       <button class="primary-button" id="emptyClear">Back to subjects</button>
     </section>
 
-    <section class="hero">
-      <div class="hero-copy">
-        <h1>Learn, practise<br><span>and grow.</span></h1>
-        <p class="hero-text">Find your CITS study materials in one organized place. Choose a subject, browse its folders and access your learning resources.</p>
-      </div>
-    </section>
+
 
 
   </main>
@@ -156,7 +140,7 @@
   <footer class="footer">
     <div class="footer-brand"><span class="brand-mark small">C</span><strong>CITS Learning Hub</strong></div>
     <p>Organized learning resources for CITS students.</p>
-    <small>Study materials are stored and shared through Google Drive.</small>
+    <small>Study materials are stored and shared through Google Drive. · Created by Rakesh Gangal</small>
   </footer>
 
   <script src="script.js"></script>
