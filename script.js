@@ -232,7 +232,11 @@ function openPdfViewer(material) {
   previousView = subjectView.classList.contains("hidden") ? searchView : subjectView;
   document.getElementById("pdfViewerTitle").textContent = material.title || "Study material PDF";
   document.getElementById("openPdfInDrive").href = material.url || previewUrl;
-  document.getElementById("pdfFrame").src = previewUrl;
+  const pdfLoading = document.getElementById("pdfLoading");
+  pdfLoading.classList.add("is-visible");
+  const pdfFrame = document.getElementById("pdfFrame");
+  pdfFrame.onload = () => pdfLoading.classList.remove("is-visible");
+  pdfFrame.src = previewUrl;
   resetPdfFullscreen();
   showOnly(pdfViewerView);
   window.scrollTo({ top: 0, behavior: "instant" });
@@ -306,6 +310,8 @@ document.addEventListener("fullscreenchange", () => {
 function closePdfViewer() {
   if (document.fullscreenElement === pdfViewerView && document.exitFullscreen) document.exitFullscreen().catch(() => {});
   resetPdfFullscreen();
+  document.getElementById("pdfLoading").classList.remove("is-visible");
+  document.getElementById("pdfFrame").onload = null;
   document.getElementById("pdfFrame").src = "about:blank";
   showOnly(previousView || homeView);
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -390,6 +396,7 @@ function loadDriveMaterials() {
 function finishDriveLoad(errorMessage) {
   driveLoading = false;
   driveLoadError = errorMessage || "";
+  document.getElementById("siteLoading").classList.remove("is-visible");
   if (activeSubject) {
     const type = document.getElementById("typeFilter").value;
     const list = type === "all" ? activeSubject.materials : activeSubject.materials.filter(item => item.type === type);

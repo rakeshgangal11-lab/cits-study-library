@@ -8,6 +8,16 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div class="loading-screen is-visible" id="siteLoading" role="status" aria-live="polite" aria-label="Loading study materials">
+    <div class="cute-loader" aria-hidden="true">
+      <span class="loader-star star-one">✦</span>
+      <span class="loader-star star-two">✧</span>
+      <span class="loader-star star-three">✦</span>
+      <div class="bouncing-dots"><i></i><i></i><i></i></div>
+    </div>
+    <strong>Loading your study materials</strong>
+    <span class="loading-caption">Just a moment, we're getting things ready…</span>
+  </div>
   <header class="topbar">
     <a class="brand" href="#" id="homeLink" aria-label="CITS Learning Hub home">
       <span class="brand-mark">C</span>
@@ -120,6 +130,16 @@
         <a id="openPdfInDrive" class="drive-library-button" href="#" target="_blank" rel="noopener noreferrer">Open in Drive ↗</a>
       </div>
       <div class="pdf-frame-wrap">
+        <div class="pdf-loading loading-screen is-visible" id="pdfLoading" role="status" aria-live="polite">
+          <div class="cute-loader" aria-hidden="true">
+            <span class="loader-star star-one">✦</span>
+            <span class="loader-star star-two">✧</span>
+            <span class="loader-star star-three">✦</span>
+            <div class="bouncing-dots"><i></i><i></i><i></i></div>
+          </div>
+          <strong>Opening your PDF</strong>
+          <span class="loading-caption">Preparing your study material…</span>
+        </div>
         <iframe id="pdfFrame" title="Study material PDF preview" src="about:blank" loading="lazy" allow="autoplay" referrerpolicy="no-referrer"></iframe>
       </div>
       <p class="pdf-viewer-help">If the preview does not load, use “Open in Drive”. The file must be shared with students as a viewer.</p>
