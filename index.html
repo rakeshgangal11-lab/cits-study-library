@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
   <meta name="description" content="CITS Study Material Portal - organized notes, information sheets, job sheets and operation sheets.">
   <title>CITS Learning Hub | Study Material</title>
-  <meta name="theme-color" content="#f6f8fc">
+  <meta name="theme-color" content="#eff3f8">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="manifest.webmanifest">
@@ -60,7 +60,7 @@
 
   <header class="topbar">
     <a class="brand" href="#" id="homeLink" aria-label="CITS Learning Hub home">
-      <span class="brand-mark">C</span>
+      <span class="brand-mark" aria-hidden="true">🏠</span>
       <span><strong>CITS Learning Hub</strong><small>Study Material Portal</small></span>
     </a>
     <div class="top-actions">
@@ -86,6 +86,17 @@
       </div>
     </section>
 
+
+
+    <section id="homeView">
+      <section class="hero portal-hero" aria-labelledby="portalHeroTitle">
+        <div class="hero-copy">
+          <div class="hero-chip">🎓 YOUR CITS LEARNING SPACE</div>
+          <h1 id="portalHeroTitle">CITS Study <span>Material</span></h1>
+          <p class="hero-text">Choose a subject to explore your notes, theory, practicals, information sheets and job sheets.</p>
+        </div>
+      </section>
+
     <section class="how-to-use" aria-labelledby="howToUseTitle">
       <details class="simple-disclosure guide-disclosure">
         <summary>
@@ -105,7 +116,6 @@
       </details>
     </section>
 
-    <section id="homeView">
       <div class="section-heading">
         <div><p class="eyebrow">EXPLORE YOUR SYLLABUS</p><h2>Study subjects</h2></div>
         <span class="section-note" id="subjectCount">4 subjects</span>
@@ -130,10 +140,6 @@
       <div class="subject-banner">
         <div class="subject-icon" id="detailIcon"></div>
         <div><p class="eyebrow">SUBJECT LIBRARY</p><h2 id="detailTitle"></h2><p id="detailDescription"></p></div>
-      </div>
-      <div class="subject-drive-action" id="subjectDriveAction">
-        <div><strong>Open this subject's Google Drive folder</strong><p>Browse all files and subfolders stored for this subject.</p></div>
-        <a id="subjectDriveLink" class="drive-library-button" href="#" target="_blank" rel="noopener noreferrer">Open subject folder ↗</a>
       </div>
       <div class="filter-row">
         <h3>Learning materials</h3>
@@ -174,7 +180,7 @@
   </main>
 
   <footer class="footer">
-    <div class="footer-brand"><span class="brand-mark small">C</span><strong>CITS Learning Hub</strong></div>
+    <div class="footer-brand"><span class="brand-mark small" aria-hidden="true">📚</span><strong>CITS Learning Hub</strong></div>
     <p>Organized learning resources for CITS students.</p>
     <small>Study materials are stored and shared through Google Drive. · Created by Rakesh Gangal</small>
   </footer>

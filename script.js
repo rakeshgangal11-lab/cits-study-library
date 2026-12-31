@@ -81,19 +81,25 @@ function showOnly(view) {
   if (howToUse) howToUse.classList.toggle("hidden", view !== homeView);
 }
 
-function renderSubjects() {
-  
+function subjectIconFor(subject) {
+  // Use the soft blue book icon style from the supplied visual reference.
+  return "📘";
+}
 
-subjectGrid.innerHTML = "";
+function renderSubjects() {
+  subjectGrid.innerHTML = "";
   [...subjects].sort((a, b) => compareNames(a.name, b.name)).forEach(subject => {
     const card = document.createElement("button");
     card.className = "subject-card";
     card.type = "button";
+    card.setAttribute("aria-label", `Open ${subject.name}`);
     card.innerHTML = `
-      <span class="subject-icon" style="background:${subject.color}">${subject.icon}</span>
-      <h3>${escapeHTML(subject.name)}</h3>
-      <p>${escapeHTML(subject.description)}</p>
-      <span class="arrow" aria-hidden="true">↗</span>`;
+      <span class="subject-icon" aria-hidden="true">${subjectIconFor(subject)}</span>
+      <span class="subject-card-copy">
+        <h3>${escapeHTML(subject.name)}</h3>
+        <p>${escapeHTML(subject.description || "Study notes and PDF materials")}</p>
+      </span>
+      <span class="subject-card-action" aria-hidden="true">Open <span>→</span></span>`;
     card.addEventListener("click", () => {
       const icon = card.querySelector(".subject-icon");
       icon.classList.remove("icon-pop"); void icon.offsetWidth; icon.classList.add("icon-pop");
@@ -107,18 +113,10 @@ subjectGrid.innerHTML = "";
 function openSubject(subjectId) {
   activeSubject = subjects.find(subject => subject.id === subjectId);
   if (!activeSubject) return;
-  document.getElementById("detailIcon").textContent = activeSubject.icon;
-  document.getElementById("detailIcon").style.background = activeSubject.color;
+  document.getElementById("detailIcon").textContent = subjectIconFor(activeSubject);
+  document.getElementById("detailIcon").style.background = "#e5f1ff";
   document.getElementById("detailTitle").textContent = activeSubject.name;
   document.getElementById("detailDescription").textContent = activeSubject.description;
-  const driveAction = document.getElementById("subjectDriveAction");
-  const driveLink = document.getElementById("subjectDriveLink");
-  if (activeSubject.driveFolderUrl) {
-    driveLink.href = activeSubject.driveFolderUrl;
-    driveAction.classList.remove("hidden");
-  } else {
-    driveAction.classList.add("hidden");
-  }
   document.getElementById("typeFilter").value = "all";
   renderSubjectTree(activeSubject, document.getElementById("materialList"));
   showOnly(subjectView);
@@ -141,7 +139,7 @@ function renderMaterials(materials, target) {
     const row = document.createElement("article");
     row.className = "material-card";
     row.innerHTML = `
-      <div class="file-icon">PDF</div>
+      <div class="file-icon" aria-hidden="true">📄</div>
       <div class="material-info">
         <h4>${escapeHTML(material.title)}</h4>
         <div class="material-meta">
@@ -250,8 +248,8 @@ function restorePortalRoute(state) {
     const subject = subjects.find(item => item.id === state.subjectId);
     if (subject) {
       activeSubject = subject;
-      document.getElementById("detailIcon").textContent = subject.icon;
-      document.getElementById("detailIcon").style.background = subject.color;
+      document.getElementById("detailIcon").textContent = subjectIconFor(subject);
+      document.getElementById("detailIcon").style.background = "#e5f1ff";
       document.getElementById("detailTitle").textContent = subject.name;
       document.getElementById("detailDescription").textContent = subject.description;
       document.getElementById("typeFilter").value = "all";

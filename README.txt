@@ -23,6 +23,15 @@ PORTAL FEATURES
 - Browser Back navigation returns between homepage, subject and search views.
 - Creator credit and the homepage-only Hindi guide are retained.
 
+
+VISUAL THEME UPDATE
+-------------------
+- Updated to a soft blue-grey page background with a purple-to-blue study banner.
+- Subject cards are now full-width white rounded cards with pale-blue book icons and green Open buttons, matching the supplied mobile reference.
+- PDF files, folders, bookmarks, filters and disclosure panels use the same rounded card and icon style.
+- The default light theme is retained; the optional dark theme is also restyled to match the new visual language.
+- Updated the installed-app icons to use the new CITS book artwork.
+
 PUBLISH THE WEBSITE UPDATE
 --------------------------
 1. Extract this ZIP.
